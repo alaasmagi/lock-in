@@ -1,7 +1,7 @@
 services:
   web:
-    image: ${IMAGE_NAME:-<app-slug>}:${IMAGE_TAG:-latest}
-    container_name: ${CONTAINER_NAME:-<app-slug>}
+    image: ${IMAGE_NAME:-lock-in}:${IMAGE_TAG:-latest}
+    container_name: ${CONTAINER_NAME:-lock-in}
     restart: unless-stopped
     env_file:
       - ${ENV_FILE:-.env}

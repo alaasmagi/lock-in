@@ -7,12 +7,12 @@ on:
       - main
 
 concurrency:
-  group: deploy-<app-slug>
+  group: deploy-lock-in
   cancel-in-progress: true
 
 env:
-  IMAGE_NAME: <app-slug>
-  REMOTE_APP_DIR: /opt/<app-slug>
+  IMAGE_NAME: lock-in
+  REMOTE_APP_DIR: /opt/lock-in
   APP_PORT: "8080"
   HOST_PORT: "8080"
 
@@ -27,7 +27,7 @@ jobs:
       - name: Build image
         run: |
           set -euo pipefail
-          docker build --pull -t "${IMAGE_NAME}:${GITHUB_SHA}" .
+          docker build --pull -t "${IMAGE_NAME}:${GITHUB_SHA}" backend
 
       - name: Save image
         run: |
@@ -118,7 +118,7 @@ jobs:
         run: |
           set -euo pipefail
           ssh vps "mkdir -p '${REMOTE_APP_DIR}'"
-          scp image.tar.gz .env docker-compose.yml "vps:${REMOTE_APP_DIR}/"
+          scp image.tar.gz .env backend/docker-compose.yml "vps:${REMOTE_APP_DIR}/"
 
       - name: Deploy on VPS
         run: |

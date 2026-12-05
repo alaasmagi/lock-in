@@ -81,9 +81,21 @@ public static class ServiceConfiguration
 
         services.AddScoped<IMapper<AppUser, AppUserEntity>, AppUserEntityMapper>();
         services.AddScoped<IMapper<AppUserDto, AppUser>, AppUserDtoMapper>();
+        services.AddScoped<IMapper<TodoItem, TodoItemEntity>, TodoItemEntityMapper>();
+        services.AddScoped<IMapper<PomodoroSettings, PomodoroSettingsEntity>, PomodoroSettingsEntityMapper>();
+        services.AddScoped<IMapper<TimerState, TimerStateEntity>, TimerStateEntityMapper>();
+        services.AddScoped<IMapper<PlayerState, PlayerStateEntity>, PlayerStateEntityMapper>();
+        services.AddScoped<IMapper<MusicSource, MusicSourceEntity>, MusicSourceEntityMapper>();
+        services.AddScoped<IMapper<FocusSession, FocusSessionEntity>, FocusSessionEntityMapper>();
 
         services.AddScoped<IAppUserRepository, AppUserRepository>();
         services.AddScoped<IProcessedMessageRepository, ProcessedMessageRepository>();
+        services.AddScoped<ITodoItemRepository, TodoItemRepository>();
+        services.AddScoped<IPomodoroSettingsRepository, PomodoroSettingsRepository>();
+        services.AddScoped<ITimerStateRepository, TimerStateRepository>();
+        services.AddScoped<IPlayerStateRepository, PlayerStateRepository>();
+        services.AddScoped<IMusicSourceRepository, MusicSourceRepository>();
+        services.AddScoped<IFocusSessionRepository, FocusSessionRepository>();
         services.AddScoped<IBaseUow, DataAccessUow>();
 
         return services;

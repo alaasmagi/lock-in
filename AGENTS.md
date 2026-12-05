@@ -63,13 +63,12 @@ Run the relevant build/test/lint commands (Section 6) before saying a step is do
 
 ## 5. Project
 <!-- Fill in per project. Delete what doesn't apply. -->
-- **Name:** <project-name>
-- **Purpose:** <1-2 sentences>
+- **Name:** LockIn
+- **Purpose:** A to-do list, pomodoro timer and focus music in one app. The TV view shows the session and plays the music; a computer or phone controls it, with real-time sync across all of the user's devices.
 - **Layout:**
-  - `/backend` - <short description>
-  - `/frontend` - <short description>
-  - `/mobile` - <short description>
-- **Specs:** if an `openspec/` folder exists, follow the active change proposal and do not implement anything outside it.
+  - `/backend` - .NET solution: REST API, SignalR hub and admin MVC (music sources) in one host
+  - `/frontend` - Vue client: TV view, desktop and mobile views, TV linking (built later)
+- **Specs:** the product spec is `docs/spec.md`; implement only what it describes. If an `openspec/` folder exists, follow the active change proposal and do not implement anything outside it.
 
 ## 6. Stack & Commands
 <!-- Keep only the layers this project has. -->
@@ -78,9 +77,10 @@ Run the relevant build/test/lint commands (Section 6) before saying a step is do
 - .NET 10, built on the `alaasmagi.Base.*` packages (Section 7). ASP.NET Core MVC + API in one host, EF Core with PostgreSQL, Keycloak, Redis, RabbitMQ, GlitchTip.
 - Records for DTOs/value objects, classes for domain entities.
 - Async all the way - never `.Result` / `.Wait()`.
-- Build: `dotnet build <solution>.sln`
+- All backend commands below run from `/backend`.
+- Build: `dotnet build lock-in.sln`
 - Run: `dotnet run --project Web/Web.csproj`
-- Test: `dotnet test <solution>.sln`
+- Test: `dotnet test lock-in.sln`
 - Add a migration (allowed): `dotnet ef migrations add <Name> --project DataAccess/DataAccess.csproj --startup-project Web/Web.csproj --context AppDbContext`
 - Never run `dotnet ef database update` - I apply migrations (Section 9).
 - **Cleanup after building (macOS) - HARD rule:** builds on macOS can create files/folders whose name contains a literal backslash (e.g. one folder named `bin\Debug` instead of `bin/Debug`). Before finishing any task where you ran a build or tests, remove them:
@@ -97,12 +97,6 @@ Run the relevant build/test/lint commands (Section 6) before saying a step is do
 - Lint / typecheck: `<cmd>`
 - Test: `<cmd>`
 - New logic (stores, services, utils, composables/hooks) gets unit tests in the same task. A task is not done until they exist and pass.
-
-### Mobile (<framework>)
-- <framework, language>
-- Run: `<cmd>`
-- Test: `<cmd>`
-- New logic (stores, services, utils, hooks) gets unit tests in the same task. A task is not done until they exist and pass.
 
 ### UI (Frontend, Mobile & backend MVC views) - HARD rules
 These rules apply to every UI, including Razor Pages views in the backend Web/MVC layer.
@@ -193,11 +187,11 @@ Write custom behavior only where the feature differs from generic CRUD or messag
 - If a contract doesn't fit the task, seems wrong, is ambiguous, or doesn't cover what's needed - stop and tell me before implementing anything that depends on it. Explain what doesn't fit and why. Never change, extend or reinterpret a contract yourself.
 
 ### Hubs
-- Auth goes through Keycloak (realm: `<app-slug>`). Never implement custom auth.
+- Auth goes through Keycloak (realm: `lock-in`). Never implement custom auth.
 - **API authentication uses JWT bearer tokens issued by Keycloak only.** No cookies, API keys, basic auth or any other scheme on API endpoints.
   - Project-specific exceptions (e.g. a per-resource access token for anonymous use) must be listed here explicitly with their route scope. Such a token grants access to one resource, it does not authenticate a user: `ICurrentUser` stays anonymous. No route outside the listed scope may accept it.
 - **MVC views** use Keycloak OpenID Connect login with a cookie session - the only exception. Never use the cookie scheme on API endpoints or the bearer scheme on MVC views.
-- Async communication goes through RabbitMQ using the `Base.Message` envelope. Do not define a new envelope or change exchange/queue topology in code - topology is set up manually. Routing key is `{source}.{tenant}.{action}`; the app's own messages use `<app-slug>` as both source and tenant, actions are one kebab-case segment.
+- Async communication goes through RabbitMQ using the `Base.Message` envelope. Do not define a new envelope or change exchange/queue topology in code - topology is set up manually. Routing key is `{source}.{tenant}.{action}`; the app's own messages use `lock-in` as both source and tenant, actions are one kebab-case segment.
 - **Errors:** no new exception hierarchies unless asked (see Section 7). Errors are reported to error-hub (GlitchTip), never only to the console. No `try/catch` unless the code can actually handle the error - never swallow exceptions.
 - Email is sent via notification-hub commands (published on `notification-hub.commands`, content inherits `BaseNotificationContent`, one command per recipient), never directly from the app. New command actions are added to the event contract first.
 - Config comes from environment variables (`APP_SLUG` etc.) - see Section 10. Never hardcode secrets; never commit `.env`.
@@ -227,12 +221,12 @@ Write custom behavior only where the feature differs from generic CRUD or messag
 
 ### Docker Compose
 - There is exactly one compose file, `docker-compose.yml`, used both locally and in production. No other compose files (no `compose.yaml`, no `docker-compose.dev.yml`, no override files).
-- It follows this template exactly; only `<app-slug>` changes:
+- It follows this template exactly; only `lock-in` changes:
   ```yaml
   services:
     web:
-      image: ${IMAGE_NAME:-<app-slug>}:${IMAGE_TAG:-latest}
-      container_name: ${CONTAINER_NAME:-<app-slug>}
+      image: ${IMAGE_NAME:-lock-in}:${IMAGE_TAG:-latest}
+      container_name: ${CONTAINER_NAME:-lock-in}
       restart: unless-stopped
       env_file:
         - ${ENV_FILE:-.env}
@@ -248,8 +242,8 @@ Write custom behavior only where the feature differs from generic CRUD or messag
 
 ### Deployment workflow
 - Deployment is done only by `.github/workflows/deploy.yml`, following the standard template:
-  - Triggers: `workflow_dispatch`, and `push` to `main` only when the commit message contains `[DEPLOY]` (see Section 9 - I add `[DEPLOY]` myself). `concurrency` group `deploy-<app-slug>` with `cancel-in-progress: true`.
-  - Workflow-level `env:` holds only `IMAGE_NAME`, `REMOTE_APP_DIR` (`/opt/<app-slug>`), `APP_PORT`, `HOST_PORT`.
+  - Triggers: `workflow_dispatch`, and `push` to `main` only when the commit message contains `[DEPLOY]` (see Section 9 - I add `[DEPLOY]` myself). `concurrency` group `deploy-lock-in` with `cancel-in-progress: true`.
+  - Workflow-level `env:` holds only `IMAGE_NAME`, `REMOTE_APP_DIR` (`/opt/lock-in`), `APP_PORT`, `HOST_PORT`.
   - Steps, in order: checkout -> `docker build --pull` tagged `${IMAGE_NAME}:${GITHUB_SHA}` -> `docker save | gzip` -> create `.env` from GitHub secrets (required-value checks, `ASPNETCORE_ENVIRONMENT=Production`, `chmod 600`) -> configure SSH from `VPS_SSH_KEY`/`VPS_HOST`/`VPS_PORT` -> upload `image.tar.gz`, `.env`, `docker-compose.yml` to `REMOTE_APP_DIR` -> on the VPS: `docker load`, create the `proxy` network if missing, `docker compose --env-file .env -f docker-compose.yml up -d --remove-orphans`, `docker image prune -f`.
   - Every shell step uses `set -euo pipefail`.
 - Secrets come only from GitHub secrets. Never echo them, never commit a generated `.env`.
