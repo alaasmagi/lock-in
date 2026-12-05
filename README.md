@@ -47,93 +47,97 @@ projection of the authenticated Keycloak user.
 
 ```text
 .
-|-- Application
-|   |-- AppUserService.cs
-|   |-- IdentityEventHandler.cs
-|   `-- ProcessedMessageService.cs
-|-- Contracts
+|-- backend
 |   |-- Application
-|   |   |-- IAppUserService.cs
-|   |   |-- IIdentityEventHandler.cs
-|   |   `-- IProcessedMessageService.cs
+|   |   |-- AppUserService.cs
+|   |   |-- IdentityEventHandler.cs
+|   |   `-- ProcessedMessageService.cs
+|   |-- Contracts
+|   |   |-- Application
+|   |   |   |-- IAppUserService.cs
+|   |   |   |-- IIdentityEventHandler.cs
+|   |   |   `-- IProcessedMessageService.cs
+|   |   |-- DataAccess
+|   |   |   |-- IAppUserRepository.cs
+|   |   |   `-- IProcessedMessageRepository.cs
+|   |   `-- External
+|   |       |-- IAppCache.cs
+|   |       `-- IAppEventPublisher.cs
+|   |-- DTO
+|   |   |-- DataAccess
+|   |   |   |-- AppUserEntity.cs
+|   |   |   |-- ProcessedMessageEntity.cs
+|   |   |   `-- Mappers
+|   |   |       `-- AppUserEntityMapper.cs
+|   |   `-- Web
+|   |       |-- AppUserDto.cs
+|   |       `-- Mappers
+|   |           `-- AppUserDtoMapper.cs
 |   |-- DataAccess
-|   |   |-- IAppUserRepository.cs
-|   |   `-- IProcessedMessageRepository.cs
-|   `-- External
-|       |-- IAppCache.cs
-|       `-- IAppEventPublisher.cs
-|-- DTO
-|   |-- DataAccess
-|   |   |-- AppUserEntity.cs
-|   |   |-- ProcessedMessageEntity.cs
-|   |   `-- Mappers
-|   |       `-- AppUserEntityMapper.cs
-|   `-- Web
-|       |-- AppUserDto.cs
-|       `-- Mappers
-|           `-- AppUserDtoMapper.cs
-|-- DataAccess
-|   |-- AppUserRepository.cs
-|   |-- DataAccessUow.cs
-|   |-- ProcessedMessageRepository.cs
-|   `-- Context
-|       |-- AppDbContext.cs
-|       `-- AppDbContextFactory.cs
-|-- Domain
-|   |-- AppUser.cs
-|   `-- MessageHandlingResult.cs
-|-- External
-|   |-- Cache
-|   |   `-- RedisCache.cs
-|   `-- RabbitMQ
-|       |-- AppMessagingOptions.cs
-|       |-- RabbitMqEventConsumer.cs
-|       |-- RabbitMqEventHandler.cs
-|       `-- RabbitMqEventPublisher.cs
-|-- Web
-|   |-- API
-|   |   `-- Controllers
-|   |       `-- AppUsersController.cs
-|   |-- Configuration
-|   |   |-- ApiRateLimitOptions.cs
-|   |   |-- ApiRateLimitPartition.cs
-|   |   |-- DatabaseHealthCheck.cs
-|   |   |-- DotEnvConfiguration.cs
-|   |   |-- GlitchtipConfiguration.cs
-|   |   |-- LoggingConfiguration.cs
-|   |   |-- ProcessedMessageCleanupService.cs
-|   |   |-- RabbitMqHealthCheck.cs
-|   |   |-- RateLimitPolicies.cs
-|   |   |-- RequiredConfiguration.cs
-|   |   `-- ServiceConfiguration.cs
-|   |-- MVC
-|   |   |-- Controllers
-|   |   |-- Models
-|   |   `-- Views
-|   `-- Program.cs
-|-- Tests
-|   |-- ApiRateLimitPartitionTests.cs
-|   |-- AppUserServiceTests.cs
-|   |-- AppUserTests.cs
-|   |-- AppUsersControllerTests.cs
-|   |-- HealthCheckTests.cs
-|   |-- IdentityEventHandlerTests.cs
-|   |-- MapperTests.cs
-|   |-- MessagingTests.cs
-|   |-- ProcessedMessageServiceTests.cs
-|   `-- RequiredConfigurationTests.cs
+|   |   |-- AppUserRepository.cs
+|   |   |-- DataAccessUow.cs
+|   |   |-- ProcessedMessageRepository.cs
+|   |   `-- Context
+|   |       |-- AppDbContext.cs
+|   |       `-- AppDbContextFactory.cs
+|   |-- Domain
+|   |   |-- AppUser.cs
+|   |   `-- MessageHandlingResult.cs
+|   |-- External
+|   |   |-- Cache
+|   |   |   `-- RedisCache.cs
+|   |   `-- RabbitMQ
+|   |       |-- AppMessagingOptions.cs
+|   |       |-- RabbitMqEventConsumer.cs
+|   |       |-- RabbitMqEventHandler.cs
+|   |       `-- RabbitMqEventPublisher.cs
+|   |-- Web
+|   |   |-- API
+|   |   |   `-- Controllers
+|   |   |       `-- AppUsersController.cs
+|   |   |-- Configuration
+|   |   |   |-- ApiRateLimitOptions.cs
+|   |   |   |-- ApiRateLimitPartition.cs
+|   |   |   |-- DatabaseHealthCheck.cs
+|   |   |   |-- DotEnvConfiguration.cs
+|   |   |   |-- GlitchtipConfiguration.cs
+|   |   |   |-- LoggingConfiguration.cs
+|   |   |   |-- ProcessedMessageCleanupService.cs
+|   |   |   |-- RabbitMqHealthCheck.cs
+|   |   |   |-- RateLimitPolicies.cs
+|   |   |   |-- RequiredConfiguration.cs
+|   |   |   `-- ServiceConfiguration.cs
+|   |   |-- MVC
+|   |   |   |-- Controllers
+|   |   |   |-- Models
+|   |   |   `-- Views
+|   |   `-- Program.cs
+|   |-- Tests
+|   |   |-- ApiRateLimitPartitionTests.cs
+|   |   |-- AppUserServiceTests.cs
+|   |   |-- AppUserTests.cs
+|   |   |-- AppUsersControllerTests.cs
+|   |   |-- HealthCheckTests.cs
+|   |   |-- IdentityEventHandlerTests.cs
+|   |   |-- MapperTests.cs
+|   |   |-- MessagingTests.cs
+|   |   |-- ProcessedMessageServiceTests.cs
+|   |   `-- RequiredConfigurationTests.cs
+|   |-- .dockerignore
+|   |-- .env.example
+|   |-- Directory.Build.props
+|   |-- Dockerfile
+|   |-- docker-compose.yml
+|   `-- lock-in.sln
 |-- docs
 |   |-- event-contract.md
-|   `-- jwt-contract.md
+|   |-- jwt-contract.md
+|   `-- spec.md
 |-- .github
 |   `-- workflows
 |       `-- deploy.yml
-|-- .dockerignore
-|-- .env.example
-|-- Directory.Build.props
-|-- Dockerfile
-|-- docker-compose.yml
-`-- alaasmagi-dotnet-template.sln
+|-- AGENTS.md
+`-- README.md
 ```
 
 ## Project Responsibilities
@@ -495,15 +499,17 @@ RATE_LIMIT_QUEUE_LIMIT
 
 Restore and build:
 
+All backend commands run from `backend/`.
+
 ```bash
-dotnet restore alaasmagi-dotnet-template.sln
-dotnet build alaasmagi-dotnet-template.sln
+dotnet restore lock-in.sln
+dotnet build lock-in.sln
 ```
 
 Run the tests:
 
 ```bash
-dotnet test alaasmagi-dotnet-template.sln
+dotnet test lock-in.sln
 ```
 
 Run the web host:
@@ -527,10 +533,10 @@ dotnet ef database update --project DataAccess/DataAccess.csproj --startup-proje
 
 ## Deployment
 
-Deployment follows `AGENTS.md` Section 10: `Dockerfile`, `docker-compose.yml` and
+Deployment follows `AGENTS.md` Section 10: `backend/Dockerfile`, `backend/docker-compose.yml` and
 `.github/workflows/deploy.yml`. The workflow runs on `workflow_dispatch` or on a push to `main` whose
 commit message contains `[DEPLOY]`, builds the image, writes `.env` from GitHub secrets and starts the
-container on the VPS. Replace `<app-slug>` in `docker-compose.yml` and `deploy.yml` with the app slug.
+container on the VPS. The app slug in `docker-compose.yml` and `deploy.yml` is `lock-in`.
 
 GitHub secrets to create:
 

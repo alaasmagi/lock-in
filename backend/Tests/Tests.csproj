@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
       <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
       <PackageReference Include="NUnit" Version="4.5.1" />
       <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" />
@@ -24,6 +25,7 @@
     <ItemGroup>
       <ProjectReference Include="..\Application\Application.csproj" />
       <ProjectReference Include="..\Contracts\Contracts.csproj" />
+      <ProjectReference Include="..\DataAccess\DataAccess.csproj" />
       <ProjectReference Include="..\DTO\DTO.csproj" />
       <ProjectReference Include="..\Domain\Domain.csproj" />
       <ProjectReference Include="..\External\External.csproj" />
