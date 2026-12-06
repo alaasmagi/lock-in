@@ -4,6 +4,7 @@ using Base.Contracts.DTO;
 using Base.DTO;
 using Contracts.Application;
 using Contracts.DataAccess;
+using Contracts.External;
 using Domain;
 
 namespace Application;
@@ -11,7 +12,8 @@ namespace Application;
 public class PlayerStateService(
     IPlayerStateRepository playerStateRepository,
     IMusicSourceRepository musicSourceRepository,
-    IBaseUow uow)
+    IBaseUow uow,
+    IBoardNotifier boardNotifier)
     : BaseService<PlayerState, IPlayerStateRepository>(uow, playerStateRepository), IPlayerStateService
 {
     public Task<IMethodResponse<PlayerState>> GetForUserAsync(Guid userId)
@@ -90,6 +92,12 @@ public class PlayerStateService(
         }
 
         var saved = await ServiceUow.TrySaveChangesAsync();
-        return saved.Successful ? staged : MethodResponse<PlayerState>.Failure(saved.Error!);
+        if (!saved.Successful)
+        {
+            return MethodResponse<PlayerState>.Failure(saved.Error!);
+        }
+
+        await boardNotifier.PlayerChangedAsync(userId, staged.Value!);
+        return staged;
     }
 }

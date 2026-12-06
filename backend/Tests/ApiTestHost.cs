@@ -1,7 +1,9 @@
 using Application;
 using Base.Contracts.Authorization;
+using Contracts.External;
 using DataAccess;
 using DataAccess.Context;
+using Domain;
 using DTO.DataAccess.Mappers;
 using DTO.Web.Mappers;
 using Microsoft.AspNetCore.Http;
@@ -35,9 +37,11 @@ internal class ApiTestHost : IDisposable
 
     public TestTimeProvider Time { get; } = new(Start);
 
+    public RecordingNotifier Notifier { get; } = new();
+
     public RequestScope Request(Guid userId, string? ifMatch = null)
     {
-        var scope = new RequestScope(CreateContext(), Time, userId, ifMatch);
+        var scope = new RequestScope(CreateContext(), Time, Notifier, userId, ifMatch);
         _scopes.Add(scope);
         return scope;
     }
@@ -68,7 +72,7 @@ internal class RequestScope
     private readonly ICurrentUser _currentUser;
     private readonly string? _ifMatch;
 
-    public RequestScope(AppDbContext context, TimeProvider time, Guid userId, string? ifMatch)
+    public RequestScope(AppDbContext context, TimeProvider time, IBoardNotifier notifier, Guid userId, string? ifMatch)
     {
         Context = context;
         _currentUser = new TestCurrentUser(userId);
@@ -82,11 +86,11 @@ internal class RequestScope
         Sources = new MusicSourceRepository(context, new MusicSourceEntityMapper());
         Sessions = new FocusSessionRepository(context, new FocusSessionEntityMapper());
 
-        TodoService = new TodoItemService(Todos, Timers, uow, time);
-        SettingsService = new PomodoroSettingsService(Settings, uow);
-        TimerService = new TimerService(Timers, Settings, Sessions, Todos, uow, time);
-        PlayerService = new PlayerStateService(Players, Sources, uow);
-        SourceService = new MusicSourceService(Sources, Players, uow);
+        TodoService = new TodoItemService(Todos, Timers, Settings, uow, notifier, time);
+        SettingsService = new PomodoroSettingsService(Settings, Timers, uow, notifier, time);
+        TimerService = new TimerService(Timers, Settings, Sessions, Todos, uow, notifier, time);
+        PlayerService = new PlayerStateService(Players, Sources, uow, notifier);
+        SourceService = new MusicSourceService(Sources, Players, uow, notifier);
         BoardService = new BoardStateService(TimerService, PlayerService, TodoService, SourceService, time);
     }
 
@@ -173,4 +177,34 @@ internal static class ActionResults
     public static int? StatusOf<T>(ActionResult<T> result) => StatusOf(result.Result);
 
     public static T ValueOf<T>(ActionResult<T> result) => (T)((ObjectResult)result.Result!).Value!;
+}
+
+/// <summary>
+/// Records every board event in order, as (event name, user id or null for everyone, payload).
+/// </summary>
+internal class RecordingNotifier : IBoardNotifier
+{
+    public List<(string Name, Guid? UserId, object Payload)> Events { get; } = [];
+
+    public Task TimerChangedAsync(Guid userId, TimerSnapshot timer) => Record("TimerChanged", userId, timer);
+
+    public Task PlayerChangedAsync(Guid userId, PlayerState player) => Record("PlayerChanged", userId, player);
+
+    public Task TodosChangedAsync(Guid userId, IReadOnlyList<TodoItem> openTodos) => Record("TodosChanged", userId, openTodos);
+
+    public Task SettingsChangedAsync(Guid userId, PomodoroSettings settings) => Record("SettingsChanged", userId, settings);
+
+    public Task SourcesChangedAsync(IReadOnlyList<MusicSource> activeSources) => Record("SourcesChanged", null, activeSources);
+
+    public IEnumerable<string> Names => Events.Select(e => e.Name);
+
+    private Task Record(string name, Guid? userId, object payload)
+    {
+        lock (Events)
+        {
+            Events.Add((name, userId, payload));
+        }
+
+        return Task.CompletedTask;
+    }
 }

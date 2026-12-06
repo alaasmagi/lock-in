@@ -1,3 +1,4 @@
+using Web.API.Hubs;
 using Web.Configuration;
 
 DotEnvConfiguration.LoadFromRepositoryRoot();
@@ -39,6 +40,7 @@ app.UseRateLimiter();
 
 app.MapStaticAssets();
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapHub<BoardHub>(BoardHub.Path);
 
 app.MapControllerRoute(
         name: "default",
