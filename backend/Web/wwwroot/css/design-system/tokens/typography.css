@@ -1,0 +1,28 @@
+/* GENERATED from Figma (alaasmagi-design-system) — do not edit by hand.
+   Regenerate with scripts/gen-tokens.py after changing Figma variables. */
+
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap");
+
+:root {
+  --font-sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+}
+
+.ds-display { font-family: var(--font-sans); font-weight: 700; font-size: 32px; line-height: 38px; letter-spacing: -0.02em; }
+.ds-h1 { font-family: var(--font-sans); font-weight: 700; font-size: 28px; line-height: 34px; letter-spacing: -0.015em; }
+.ds-h2 { font-family: var(--font-sans); font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.01em; }
+.ds-h3 { font-family: var(--font-sans); font-weight: 600; font-size: 18px; line-height: 24px; letter-spacing: -0.005em; }
+@media (min-width: 1024px) {
+  .ds-display { font-size: 48px; line-height: 56px; letter-spacing: -0.02em; }
+  .ds-h1 { font-size: 36px; line-height: 44px; letter-spacing: -0.015em; }
+  .ds-h2 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
+  .ds-h3 { font-size: 22px; line-height: 28px; letter-spacing: -0.005em; }
+}
+.ds-body-lg { font-family: var(--font-sans); font-weight: 400; font-size: 18px; line-height: 28px; letter-spacing: 0.0em; }
+.ds-body { font-family: var(--font-sans); font-weight: 400; font-size: 16px; line-height: 24px; letter-spacing: 0.0em; }
+.ds-body-sm { font-family: var(--font-sans); font-weight: 400; font-size: 14px; line-height: 20px; letter-spacing: 0.0em; }
+.ds-label { font-family: var(--font-sans); font-weight: 600; font-size: 14px; line-height: 20px; letter-spacing: 0.0em; }
+.ds-label-sm { font-family: var(--font-sans); font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: 0.005em; }
+.ds-caption { font-family: var(--font-sans); font-weight: 400; font-size: 12px; line-height: 16px; letter-spacing: 0.0em; }
+.ds-mono { font-family: var(--font-mono); font-weight: 400; font-size: 14px; line-height: 20px; letter-spacing: 0.0em; }
+.ds-mono-sm { font-family: var(--font-mono); font-weight: 400; font-size: 12px; line-height: 16px; letter-spacing: 0.0em; }

@@ -1,0 +1,56 @@
+@using Base.Contracts.Authorization
+@using Web.MVC
+@inject ICurrentUser CurrentUser
+@{
+    var showShell = ViewData["Shell"] as bool? != false;
+}
+<!DOCTYPE html>
+@* The one place where LockIn sets its accent; the design system applies it in light and dark mode. *@
+<html lang="en" data-accent="cyan">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] · LockIn admin</title>
+    <script>
+        try { const theme = localStorage.getItem("ds-theme"); if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme; } catch { }
+    </script>
+    <link rel="stylesheet" href="~/css/design-system/styles.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true"/>
+</head>
+<body>
+@if (showShell)
+{
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="admin-logo" asp-controller="Admin" asp-action="Index">
+                <span class="admin-logo__mark">@Icons.Svg("lock", 18)</span>
+                <span class="ds-h3">LockIn</span>
+            </a>
+            <a class="ds-nav-item" aria-current="page" asp-controller="Admin" asp-action="Index">@Icons.Svg("radio", 20) Music sources</a>
+            <a class="ds-nav-item" href="/">@Icons.Svg("external-link", 20) Open LockIn</a>
+            <div class="admin-sidebar__spacer"></div>
+            <partial name="_ThemeSwitch"/>
+            @if (CurrentUser.IsAuthenticated)
+            {
+                <div class="admin-sidebar__user">
+                    <span class="ds-body-sm">@CurrentUser.Email</span>
+                    <form method="post" asp-controller="Account" asp-action="Logout">
+                        <span class="ds-tooltip-anchor" data-tooltip="Sign out">
+                            <button type="submit" class="ds-icon-button ds-icon-button--ghost" aria-label="Sign out">@Icons.Svg("log-out", 20)</button>
+                        </span>
+                    </form>
+                </div>
+            }
+        </aside>
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+<script src="~/js/admin.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+@using Web.MVC
+@using Web.MVC.Controllers
+@model Web.MVC.Models.MusicSourceListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Music sources";
+    var status = TempData[AdminController.StatusMessageKey] as string;
+    var error = TempData[AdminController.ErrorMessageKey] as string;
+}
+<header class="admin-page-header">
+    <div class="admin-page-header__title">
+        <span class="ds-label-sm admin-kicker">LockIn</span>
+        <h1 class="ds-h1">Music sources</h1>
+    </div>
+    @if (Model.CanCreate)
+    {
+        <a class="ds-button ds-button--primary" asp-action="Create">
+            <span class="ds-button__content">@Icons.Svg("plus", 18) Add source</span>
+        </a>
+    }
+</header>
+
+@if (status != null)
+{
+    <div role="status" class="ds-alert ds-tone--success">
+        @Icons.Svg("circle-check", 20)
+        <div class="ds-alert__body"><span class="ds-alert__message">@status</span></div>
+    </div>
+}
+@if (error != null)
+{
+    <div role="alert" class="ds-alert ds-tone--danger">
+        @Icons.Svg("circle-x", 20)
+        <div class="ds-alert__body"><span class="ds-alert__message">@error</span></div>
+    </div>
+}
+
+@if (Model.Sources.Count == 0)
+{
+    <div role="status" class="ds-alert ds-tone--info">
+        @Icons.Svg("info", 20)
+        <div class="ds-alert__body"><span class="ds-alert__message">No music sources yet. Add the first stream to show it to users.</span></div>
+    </div>
+}
+else
+{
+    <div class="admin-panel">
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th class="ds-label-sm admin-table__title" scope="col">Title</th>
+                <th class="ds-label-sm" scope="col">Stream URL</th>
+                <th class="ds-label-sm admin-table__status" scope="col">Status</th>
+                <th class="ds-label-sm admin-table__actions" scope="col">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var source in Model.Sources)
+            {
+                <tr>
+                    <td class="ds-body-sm">@source.Title</td>
+                    <td class="ds-mono-sm admin-table__url">@source.StreamUrl</td>
+                    <td>
+                        @if (source.IsActive)
+                        {
+                            <span class="ds-badge ds-badge--success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="ds-badge ds-badge--neutral">Inactive</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="admin-table__action-buttons">
+                            @if (Model.CanUpdate)
+                            {
+                                <span class="ds-tooltip-anchor" data-tooltip="Edit source">
+                                    <a class="ds-icon-button ds-icon-button--ghost" aria-label="Edit source @source.Title" asp-action="Edit" asp-route-id="@source.Id">@Icons.Svg("pencil", 20)</a>
+                                </span>
+                            }
+                            @if (Model.CanDelete)
+                            {
+                                <span class="ds-tooltip-anchor" data-tooltip="Delete source">
+                                    <a class="ds-icon-button ds-icon-button--ghost admin-icon-button--danger" aria-label="Delete source @source.Title" asp-action="Index" asp-route-delete="@source.Id">@Icons.Svg("trash", 20)</a>
+                                </span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<p class="ds-caption admin-note">Inactive sources are hidden from users. Deactivating or deleting a source pauses every player that uses it.</p>
+
+@if (Model.DeleteTarget is { } target)
+{
+    <div class="ds-dialog-overlay">
+        <div role="dialog" aria-modal="true" aria-labelledby="delete-title" class="ds-dialog">
+            <div class="ds-dialog__header">
+                <h2 id="delete-title" class="ds-dialog__title">Delete source “@target.Title”?</h2>
+                <a class="ds-icon-button ds-icon-button--ghost" aria-label="Close" asp-action="Index" data-dialog-close autofocus>@Icons.Svg("x", 20)</a>
+            </div>
+            <div class="ds-dialog__body">The source is removed permanently. Users currently listening to it will be paused.</div>
+            <form class="ds-dialog__footer" method="post" asp-action="Delete" asp-route-id="@target.Id">
+                <input type="hidden" name="concurrencyToken" value="@target.ConcurrencyToken"/>
+                <a class="ds-button ds-button--ghost" asp-action="Index"><span class="ds-button__content">Cancel</span></a>
+                <button type="submit" class="ds-button ds-button--danger"><span class="ds-button__content">Delete source</span></button>
+            </form>
+        </div>
+    </div>
+}

@@ -10,16 +10,15 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Web.API.Controllers;
+using Web.MVC.Controllers;
 
 namespace Tests;
 
-/// <summary>
-/// In-memory SQLite database shared by simulated requests; each request gets its own DbContext, services and controllers.
-/// </summary>
 internal class ApiTestHost : IDisposable
 {
     public static readonly DateTimeOffset Start = new(2026, 11, 25, 12, 0, 0, TimeSpan.Zero);
@@ -114,6 +113,13 @@ internal class RequestScope
     public PlayerController PlayerController => Configure(new PlayerController(PlayerService, new PlayerDtoMapper(), _currentUser));
     public MusicSourcesController MusicSourcesController => Configure(new MusicSourcesController(SourceService, new MusicSourceDtoMapper()));
 
+    public AdminController AdminController(TestCurrentUser user)
+    {
+        var controller = Configure(new AdminController(SourceService, new MusicSourceDtoMapper(), user));
+        controller.TempData = new TempDataDictionary(controller.HttpContext, new TestTempDataProvider());
+        return controller;
+    }
+
     public StateController StateController => Configure(new StateController(
         BoardService,
         new StateDtoMapper(new TimerDtoMapper(), new PlayerDtoMapper(), new SettingsDtoMapper(), new TodoDtoMapper(), new MusicSourceDtoMapper()),
@@ -132,6 +138,15 @@ internal class RequestScope
         return controller;
     }
 
+    private class TestTempDataProvider : ITempDataProvider
+    {
+        private IDictionary<string, object> _values = new Dictionary<string, object>();
+
+        public IDictionary<string, object> LoadTempData(HttpContext context) => _values;
+
+        public void SaveTempData(HttpContext context, IDictionary<string, object> values) => _values = values;
+    }
+
     private class TestProblemDetailsFactory : ProblemDetailsFactory
     {
         public override ProblemDetails CreateProblemDetails(HttpContext httpContext, int? statusCode = null, string? title = null,
@@ -148,15 +163,17 @@ internal class RequestScope
     }
 }
 
-internal class TestCurrentUser(Guid id) : ICurrentUser
+internal class TestCurrentUser(Guid id, bool isAuthenticated = true) : ICurrentUser
 {
-    public bool IsAuthenticated => true;
+    public HashSet<string> Granted { get; } = [];
+
+    public bool IsAuthenticated => isAuthenticated;
     public Guid Id => id;
     public string? Email => "user@example.com";
     public string? Name => "Full Name";
     public bool IsService => false;
     public string? ClientId => null;
-    public IReadOnlySet<string> Permissions { get; } = new HashSet<string>();
+    public IReadOnlySet<string> Permissions => Granted;
 
     public bool HasPermission(string module, string action) => Permissions.Contains($"{module}.{action}");
 }

@@ -1,0 +1,17 @@
+@using Web.MVC
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Access denied";
+}
+<section class="admin-panel admin-message">
+    <span class="admin-icon-tile">@Icons.Svg("lock", 24)</span>
+    <span class="ds-label-sm admin-kicker">Authorization</span>
+    <h1 class="ds-h1">Access denied</h1>
+    <p class="ds-body admin-message__lead">You need the admin role to manage music sources. Ask a platform administrator for access, or go back to LockIn.</p>
+    <div class="admin-form__actions">
+        <a class="ds-button ds-button--secondary" href="/"><span class="ds-button__content">Open LockIn</span></a>
+        <form method="post" asp-controller="Account" asp-action="Logout">
+            <button type="submit" class="ds-button ds-button--ghost"><span class="ds-button__content">Sign out</span></button>
+        </form>
+    </div>
+</section>

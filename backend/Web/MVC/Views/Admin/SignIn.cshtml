@@ -1,0 +1,24 @@
+@using Web.MVC
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Sign in";
+    ViewData["Shell"] = false;
+}
+<header class="admin-top-bar">
+    <span class="admin-logo">
+        <span class="admin-logo__mark">@Icons.Svg("lock", 18)</span>
+        <span class="ds-h3">LockIn</span>
+    </span>
+    <partial name="_ThemeSwitch"/>
+</header>
+<main class="admin-sign-in">
+    <section class="admin-panel">
+        <span class="ds-label-sm admin-kicker">LockIn admin</span>
+        <h1 class="ds-h1">Music sources</h1>
+        <p class="ds-body admin-sign-in__lead">Sign in with your platform account to manage the focus music streams shown to users.</p>
+        <a class="ds-button ds-button--primary ds-button--full" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Index", "Admin")">
+            <span class="ds-button__content">Login</span>
+        </a>
+        <p class="ds-caption admin-note">Only users with the admin role can access this area.</p>
+    </section>
+</main>
