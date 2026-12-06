@@ -3,9 +3,6 @@ using Domain;
 
 namespace DTO.Web.Mappers;
 
-/// <summary>
-/// Read-only mapping of the full board state, built from the per-part mappers.
-/// </summary>
 public class StateDtoMapper(
     IMapper<TimerDto, TimerSnapshot> timerMapper,
     IMapper<PlayerDto, PlayerState> playerMapper,

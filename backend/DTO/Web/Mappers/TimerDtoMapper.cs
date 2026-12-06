@@ -3,9 +3,6 @@ using Domain;
 
 namespace DTO.Web.Mappers;
 
-/// <summary>
-/// Read-only mapping: the timer changes only through commands, never from a submitted DTO.
-/// </summary>
 public class TimerDtoMapper : IMapper<TimerDto, TimerSnapshot>
 {
     public TimerDto? Map(TimerSnapshot? entity)

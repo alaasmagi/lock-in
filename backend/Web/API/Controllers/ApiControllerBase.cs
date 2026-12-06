@@ -5,9 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Web.API.Controllers;
 
-/// <summary>
-/// Shared If-Match handling and error-to-status mapping for the LockIn API controllers.
-/// </summary>
 public abstract class ApiControllerBase : ControllerBase
 {
     protected string? IfMatch

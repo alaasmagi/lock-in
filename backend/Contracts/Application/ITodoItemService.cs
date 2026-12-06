@@ -4,9 +4,6 @@ using Domain;
 
 namespace Contracts.Application;
 
-/// <summary>
-/// The user's tasks. Create, update and remove keep the open list ordered and the active task consistent.
-/// </summary>
 public interface ITodoItemService : IBaseService<TodoItem>
 {
     Task<IMethodResponse<IReadOnlyList<TodoItem>>> GetOpenAsync(Guid userId);

@@ -4,9 +4,6 @@ using Domain;
 
 namespace Contracts.Application;
 
-/// <summary>
-/// Runs the user's player commands; every command needs the current player concurrency token.
-/// </summary>
 public interface IPlayerStateService : IBaseService<PlayerState>
 {
     Task<IMethodResponse<PlayerState>> GetForUserAsync(Guid userId);

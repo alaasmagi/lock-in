@@ -179,9 +179,6 @@ internal static class ActionResults
     public static T ValueOf<T>(ActionResult<T> result) => (T)((ObjectResult)result.Result!).Value!;
 }
 
-/// <summary>
-/// Records every board event in order, as (event name, user id or null for everyone, payload).
-/// </summary>
 internal class RecordingNotifier : IBoardNotifier
 {
     public List<(string Name, Guid? UserId, object Payload)> Events { get; } = [];
