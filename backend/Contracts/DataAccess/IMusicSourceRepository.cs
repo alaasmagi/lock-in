@@ -5,4 +5,5 @@ namespace Contracts.DataAccess;
 
 public interface IMusicSourceRepository : IBaseRepository<MusicSource>
 {
+    Task<IReadOnlyList<MusicSource>> GetActiveAsync();
 }

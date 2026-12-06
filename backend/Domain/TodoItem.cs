@@ -22,6 +22,29 @@ public class TodoItem : BaseEntityUserWithConcurrency
     public int SortOrder { get; set; }
     public int? EstimatedPomodoros { get; set; }
 
+    public void Complete(DateTimeOffset now)
+    {
+        if (IsDone)
+        {
+            return;
+        }
+
+        IsDone = true;
+        CompletedAt = now;
+    }
+
+    public void Reopen(int sortOrder)
+    {
+        if (!IsDone)
+        {
+            return;
+        }
+
+        IsDone = false;
+        CompletedAt = null;
+        SortOrder = sortOrder;
+    }
+
     public IMethodResponse<TodoItem> Validate()
     {
         var errors = new List<string>();

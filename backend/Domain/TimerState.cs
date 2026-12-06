@@ -82,6 +82,11 @@ public class TimerState : BaseEntityUserWithConcurrency
         return MethodResponse<FocusSession>.Success(session);
     }
 
+    public long GetDurationMs(PomodoroSettings settings)
+    {
+        return PhaseDurationMs ?? (long)settings.GetPhaseLength(Phase).TotalMilliseconds;
+    }
+
     public void Reset()
     {
         Phase = TimerPhase.Focus;

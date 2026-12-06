@@ -9,6 +9,7 @@ namespace Domain;
 public static class DomainValidation
 {
     public const string ValidationFailedCode = "VALIDATION_FAILED";
+    public const string InvalidReferenceCode = "INVALID_REFERENCE";
 
     public static IMethodResponse<T> Result<T>(T entity, IReadOnlyCollection<string> errors)
     {

@@ -87,6 +87,12 @@ public static class ServiceConfiguration
         services.AddScoped<IMapper<PlayerState, PlayerStateEntity>, PlayerStateEntityMapper>();
         services.AddScoped<IMapper<MusicSource, MusicSourceEntity>, MusicSourceEntityMapper>();
         services.AddScoped<IMapper<FocusSession, FocusSessionEntity>, FocusSessionEntityMapper>();
+        services.AddScoped<IMapper<TodoDto, TodoItem>, TodoDtoMapper>();
+        services.AddScoped<IMapper<SettingsDto, PomodoroSettings>, SettingsDtoMapper>();
+        services.AddScoped<IMapper<TimerDto, TimerSnapshot>, TimerDtoMapper>();
+        services.AddScoped<IMapper<PlayerDto, PlayerState>, PlayerDtoMapper>();
+        services.AddScoped<IMapper<MusicSourceDto, MusicSource>, MusicSourceDtoMapper>();
+        services.AddScoped<IMapper<StateDto, BoardState>, StateDtoMapper>();
 
         services.AddScoped<IAppUserRepository, AppUserRepository>();
         services.AddScoped<IProcessedMessageRepository, ProcessedMessageRepository>();
@@ -103,7 +109,14 @@ public static class ServiceConfiguration
 
     private static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<IAppUserService, AppUserService>();
+        services.AddScoped<ITodoItemService, TodoItemService>();
+        services.AddScoped<IPomodoroSettingsService, PomodoroSettingsService>();
+        services.AddScoped<ITimerService, TimerService>();
+        services.AddScoped<IPlayerStateService, PlayerStateService>();
+        services.AddScoped<IMusicSourceService, MusicSourceService>();
+        services.AddScoped<IBoardStateService, BoardStateService>();
         services.AddScoped<IProcessedMessageService, ProcessedMessageService>();
         services.AddScoped<IIdentityEventHandler, IdentityEventHandler>();
         services.AddHostedService<ProcessedMessageCleanupService>();

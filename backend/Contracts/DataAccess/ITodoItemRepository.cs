@@ -5,4 +5,9 @@ namespace Contracts.DataAccess;
 
 public interface ITodoItemRepository : IBaseRepository<TodoItem>
 {
+    Task<IReadOnlyList<TodoItem>> GetOpenAsync(Guid userId);
+
+    Task<IReadOnlyList<TodoItem>> GetDoneAsync(Guid userId, int count);
+
+    Task<int> GetNextSortOrderAsync(Guid userId);
 }
