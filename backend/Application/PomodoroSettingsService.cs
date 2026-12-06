@@ -4,11 +4,17 @@ using Base.Contracts.DTO;
 using Base.DTO;
 using Contracts.Application;
 using Contracts.DataAccess;
+using Contracts.External;
 using Domain;
 
 namespace Application;
 
-public class PomodoroSettingsService(IPomodoroSettingsRepository pomodoroSettingsRepository, IBaseUow uow)
+public class PomodoroSettingsService(
+    IPomodoroSettingsRepository pomodoroSettingsRepository,
+    ITimerStateRepository timerStateRepository,
+    IBaseUow uow,
+    IBoardNotifier boardNotifier,
+    TimeProvider timeProvider)
     : BaseService<PomodoroSettings, IPomodoroSettingsRepository>(uow, pomodoroSettingsRepository), IPomodoroSettingsService
 {
     public Task<IMethodResponse<PomodoroSettings>> GetForUserAsync(Guid userId)
@@ -51,6 +57,19 @@ public class PomodoroSettingsService(IPomodoroSettingsRepository pomodoroSetting
         }
 
         var saved = await ServiceUow.TrySaveChangesAsync();
-        return saved.Successful ? staged : MethodResponse<PomodoroSettings>.Failure(saved.Error!);
+        if (!saved.Successful)
+        {
+            return MethodResponse<PomodoroSettings>.Failure(saved.Error!);
+        }
+
+        await boardNotifier.SettingsChangedAsync(userId, staged.Value!);
+        // The timer shows LongBreakEvery and, while idle, the phase length from the settings.
+        var timer = await UserRows.FindAsync(timerStateRepository, userId);
+        if (timer != null)
+        {
+            await boardNotifier.TimerChangedAsync(userId, new TimerSnapshot(timer, staged.Value!, timeProvider.GetUtcNow()));
+        }
+
+        return staged;
     }
 }

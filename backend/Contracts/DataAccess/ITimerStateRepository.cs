@@ -5,4 +5,6 @@ namespace Contracts.DataAccess;
 
 public interface ITimerStateRepository : IBaseRepository<TimerState>
 {
+    // Not scoped to a user: the expiry job processes every user's timer.
+    Task<IReadOnlyList<TimerState>> GetExpiredAsync(DateTimeOffset now, int count);
 }

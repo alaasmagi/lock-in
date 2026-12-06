@@ -3,9 +3,6 @@ using Domain;
 
 namespace DTO.Web.Mappers;
 
-/// <summary>
-/// Read-only mapping: the player changes only through commands, never from a submitted DTO.
-/// </summary>
 public class PlayerDtoMapper : IMapper<PlayerDto, PlayerState>
 {
     public PlayerDto? Map(PlayerState? entity)

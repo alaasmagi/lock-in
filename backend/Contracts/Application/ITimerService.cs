@@ -4,9 +4,6 @@ using Domain;
 
 namespace Contracts.Application;
 
-/// <summary>
-/// Runs the user's timer commands; every command needs the current timer concurrency token.
-/// </summary>
 public interface ITimerService : IBaseService<TimerState>
 {
     Task<IMethodResponse<TimerSnapshot>> GetForUserAsync(Guid userId);
@@ -22,4 +19,7 @@ public interface ITimerService : IBaseService<TimerState>
     Task<IMethodResponse<TimerSnapshot>> ResetAsync(Guid userId, string? expectedConcurrencyToken);
 
     Task<IMethodResponse<TimerSnapshot>> SetActiveTodoAsync(Guid userId, Guid? todoId, string? expectedConcurrencyToken);
+
+    // Applies expire to every running timer whose phase has ended; returns how many were moved on.
+    Task<int> ExpireDueAsync();
 }

@@ -5,9 +5,6 @@ using Base.DTO;
 
 namespace Application;
 
-/// <summary>
-/// Reads the user's one-per-user rows (settings, timer, player) and creates the default row on first use.
-/// </summary>
 internal static class UserRows
 {
     public static async Task<T?> FindAsync<T>(IBaseRepository<T> repository, Guid userId)

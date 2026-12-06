@@ -1,8 +1,5 @@
 namespace Domain;
 
-/// <summary>
-/// Everything a client needs on connect or reconnect, read in one call.
-/// </summary>
 public record BoardState(
     TimerSnapshot Timer,
     PlayerState Player,

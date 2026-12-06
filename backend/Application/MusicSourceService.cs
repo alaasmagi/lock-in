@@ -4,6 +4,7 @@ using Base.Contracts.DTO;
 using Base.DTO;
 using Contracts.Application;
 using Contracts.DataAccess;
+using Contracts.External;
 using Domain;
 
 namespace Application;
@@ -11,7 +12,8 @@ namespace Application;
 public class MusicSourceService(
     IMusicSourceRepository musicSourceRepository,
     IPlayerStateRepository playerStateRepository,
-    IBaseUow uow)
+    IBaseUow uow,
+    IBoardNotifier boardNotifier)
     : BaseService<MusicSource, IMusicSourceRepository>(uow, musicSourceRepository), IMusicSourceService
 {
     public async Task<IMethodResponse<IReadOnlyList<MusicSource>>> GetActiveAsync()
@@ -22,7 +24,18 @@ public class MusicSourceService(
     public override async Task<IMethodResponse<MusicSource>> CreateAsync(MusicSource entity, Guid actor = default)
     {
         var validation = entity.Validate();
-        return validation.Successful ? await base.CreateAsync(entity, actor) : validation;
+        if (!validation.Successful)
+        {
+            return validation;
+        }
+
+        var created = await base.CreateAsync(entity, actor);
+        if (created.Successful)
+        {
+            await NotifyAsync([]);
+        }
+
+        return created;
     }
 
     public override async Task<IMethodResponse<MusicSource>> UpdateAsync(Guid id, MusicSource entity, string? expectedConcurrencyToken = null, Guid actor = default)
@@ -39,17 +52,26 @@ public class MusicSourceService(
             return staged;
         }
 
+        IReadOnlyList<PlayerState> stoppedPlayers = [];
         if (!entity.IsActive)
         {
             var stopped = await StopPlayersAsync(id);
-            if (stopped != null)
+            if (!stopped.Successful)
             {
-                return MethodResponse<MusicSource>.Failure(stopped);
+                return MethodResponse<MusicSource>.Failure(stopped.Error!);
             }
+
+            stoppedPlayers = stopped.Value!;
         }
 
         var saved = await ServiceUow.TrySaveChangesAsync();
-        return saved.Successful ? staged : MethodResponse<MusicSource>.Failure(saved.Error!);
+        if (!saved.Successful)
+        {
+            return MethodResponse<MusicSource>.Failure(saved.Error!);
+        }
+
+        await NotifyAsync(stoppedPlayers);
+        return staged;
     }
 
     public override async Task<IMethodResponse<bool>> RemoveAsync(Guid id, string? expectedConcurrencyToken = null, Guid actor = default)
@@ -61,27 +83,45 @@ public class MusicSourceService(
         }
 
         var stopped = await StopPlayersAsync(id);
-        if (stopped != null)
+        if (!stopped.Successful)
         {
-            return MethodResponse<bool>.Failure(stopped);
+            return MethodResponse<bool>.Failure(stopped.Error!);
         }
 
         var saved = await ServiceUow.TrySaveChangesAsync();
-        return saved.Successful ? removed : MethodResponse<bool>.Failure(saved.Error!);
+        if (!saved.Successful)
+        {
+            return MethodResponse<bool>.Failure(saved.Error!);
+        }
+
+        await NotifyAsync(stopped.Value!);
+        return removed;
     }
 
-    private async Task<IError?> StopPlayersAsync(Guid sourceId)
+    private async Task<IMethodResponse<IReadOnlyList<PlayerState>>> StopPlayersAsync(Guid sourceId)
     {
+        var stopped = new List<PlayerState>();
         foreach (var player in await playerStateRepository.GetBySourceAsync(sourceId))
         {
             player.Stop();
             var staged = await playerStateRepository.UpdateAsync(player.Id, player, player.ConcurrencyToken);
             if (!staged.Successful)
             {
-                return staged.Error;
+                return MethodResponse<IReadOnlyList<PlayerState>>.Failure(staged.Error!);
             }
+
+            stopped.Add(staged.Value!);
         }
 
-        return null;
+        return MethodResponse<IReadOnlyList<PlayerState>>.Success(stopped);
+    }
+
+    private async Task NotifyAsync(IReadOnlyList<PlayerState> stoppedPlayers)
+    {
+        await boardNotifier.SourcesChangedAsync(await ServiceRepository.GetActiveAsync());
+        foreach (var player in stoppedPlayers)
+        {
+            await boardNotifier.PlayerChangedAsync(player.UserId, player);
+        }
     }
 }

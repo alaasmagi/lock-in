@@ -25,6 +25,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
+using Web.API.Hubs;
 
 namespace Web.Configuration;
 
@@ -117,6 +118,9 @@ public static class ServiceConfiguration
         services.AddScoped<IPlayerStateService, PlayerStateService>();
         services.AddScoped<IMusicSourceService, MusicSourceService>();
         services.AddScoped<IBoardStateService, BoardStateService>();
+        services.AddScoped<IBoardNotifier, BoardHubNotifier>();
+        services.AddSignalR();
+        services.AddHostedService<PhaseExpiryService>();
         services.AddScoped<IProcessedMessageService, ProcessedMessageService>();
         services.AddScoped<IIdentityEventHandler, IdentityEventHandler>();
         services.AddHostedService<ProcessedMessageCleanupService>();
@@ -131,6 +135,7 @@ public static class ServiceConfiguration
         services.AddHttpContextAccessor();
         services.AddKeycloakOidc(keycloakOptions)
             .AddKeycloakJwtBearer(keycloakOptions);
+        services.AddHubQueryToken();
         services.AddPermissionAuthorization();
         // Overrides the deny-by-default fallback of AddPermissionAuthorization so MVC pages keep requiring only a login.
         services.AddAuthorization(options =>
