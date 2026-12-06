@@ -4,16 +4,16 @@ LockIn combines a to-do list, a pomodoro timer and focus music in one app. The T
 
 - **App slug / Keycloak realm:** `lock-in`
 - **Designs:** Figma, `alaasmagi-design-system`, page *Apps*, section *LockIn*
-- **Repo layout:** monorepo — `/backend` (.NET, API + admin MVC), `/frontend` (Vue client, built later)
+- **Repo layout:** monorepo — `/backend` (.NET, API + admin MVC), `/frontend` (Vue web client: desktop, mobile, `/link`), `/tv` (Expo + React Native TV app for Google TV / Android TV)
 
 ## 1. Overview
 
-The user opens the TV view on the TV and the client on a computer or phone. On the computer they add tasks, pick music and start the timer. The TV shows the running timer, the active task and the next tasks, and plays the music. Every change on any device reaches all of the user's devices in real time.
+The user opens the TV app on the TV and the web client on a computer or phone. On the computer they add tasks, pick music and start the timer. The TV shows the running timer, the active task and the next tasks, and plays the music. Every change on any device reaches all of the user's devices in real time.
 
 | Term | Meaning |
 | --- | --- |
-| TV view | Full-screen view on the TV (`/tv`); the only client that plays audio |
-| Client | Vue web app on desktop and mobile; task management and remote for timer and music |
+| TV app | Native Android TV app (Expo, `react-native-tvos`) on the Google TV Streamer; the only client that plays audio |
+| Web client | Vue web app on desktop and mobile; task management and remote for timer and music |
 | Admin UI | ASP.NET MVC views in the backend for managing music sources |
 | Phase | One timer period: `Focus`, `ShortBreak` or `LongBreak` |
 | Cycle | Focus phases up to a long break (default 4) |
@@ -29,7 +29,7 @@ The user opens the TV view on the TV and the client on a computer or phone. On t
 - Active task linked to the timer
 - Music: pick a stream, play/pause, volume
 - Real-time sync between all of the user's devices (SignalR)
-- TV view, desktop and mobile client, admin UI for music sources
+- TV app (Android TV), desktop and mobile web client, admin UI for music sources
 - TV sign-in with the OAuth 2.0 device authorization flow (QR code + short code)
 - Logging finished and skipped phases (`FocusSession`)
 
@@ -38,7 +38,8 @@ The user opens the TV view on the TV and the client on a computer or phone. On t
 - Lists, projects, subtasks, tags
 - Statistics views (data is logged, UI comes later)
 - File uploads, YouTube, Spotify
-- Native Android TV app (the TV view is a web page)
+- Apple TV and other TV platforms (Android TV / Google TV only)
+- A web TV view (the TV is a native app)
 - Per-device state: every screen shows the same user state
 - Shared boards between users
 
@@ -278,17 +279,18 @@ TimerDto = {
 
 ## 7. Clients
 
-The Vue client contains the TV view, the desktop view and the mobile view; the admin UI is backend MVC. Only the TV view plays audio; the others are remotes. Build every screen from the Figma section *LockIn*.
+The Vue web client contains the desktop view, the mobile view and `/link`; the TV is a separate Expo app; the admin UI is backend MVC. Only the TV app plays audio; the others are remotes. Build every screen from the Figma section *LockIn*.
 
-**TV view (`/tv`)** — full screen, readable from 3 m on 1080p and 4K, dark theme.
+**TV app (`/tv` folder, Expo + `react-native-tvos`)** — Android TV / Google TV (Google TV Streamer), full screen, readable from 3 m, dark theme.
 
 - Ring timer with phase label and end time; ring colour by phase (focus accent, break success, paused muted).
 - Active task, session progress, next 3 open tasks, now-playing card.
-- Remote keys: OK = start/pause/resume, → = skip, ↑/↓ = volume, Back = music play/pause. Key hints shown at the bottom.
-- First open after sign-in: "Press OK to start", because the browser blocks audio until a user action.
-- Screen must not sleep: Wake Lock API where supported.
+- Remote keys through the TV event handler: OK/select = start/pause/resume, right = skip, up/down = volume, play-pause key = music play/pause. Key hints shown at the bottom.
+- Native audio playback of the selected stream; no browser autoplay restriction, so there is no "Press OK to start" step.
+- Screen stays awake while the app is open (`expo-keep-awake`).
 - When the connection drops, a "Connection lost" chip appears and the timer keeps running from `endsAt`.
-- Not signed in: device-code linking screen (Section 3).
+- Not signed in: device-code linking screen (Section 3); tokens stored in secure storage.
+- Distributed through Google Play (internal testing track), built with EAS Build.
 
 **Desktop client (`/`)** — 1280 px and up.
 
@@ -313,7 +315,7 @@ The Vue client contains the TV view, the desktop view and the mobile view; the a
 | Server phase change | ≤ 1 s after `endsAt` |
 | Local rendering | Timer keeps updating without network; SignalR auto-reconnect |
 | Server restart | Running timer continues; expired phases are processed on startup |
-| Browsers | TV: Chromium-based (Android TV browser, Chrome kiosk, Cast tab); client: Chrome, Safari, Firefox |
+| Platforms | TV app: Android TV / Google TV (Google TV Streamer); web client: Chrome, Safari, Firefox |
 | Security | HTTPS, JWT validation, per-user data scoping, `StreamUrl` https only |
 | Errors | Reported to GlitchTip |
 | UI language | English |
@@ -327,7 +329,8 @@ The Vue client contains the TV view, the desktop view and the mobile view; the a
 | Real time | SignalR (part of ASP.NET Core) |
 | Phase expiry | `BackgroundService` |
 | Auth | Keycloak, realm `lock-in`, device authorization grant for the TV |
-| Frontend | Vue 3 + TypeScript + Vite (later); `@microsoft/signalr` client |
+| Web client | Vue 3 + TypeScript + Vite; `@microsoft/signalr` |
+| TV app | Expo + `react-native-tvos` (version matched to the Expo SDK), `@react-native-tvos/config-tv`, EAS Build, Google Play internal testing |
 | Tests | NUnit (template); in-memory/mocked integration tests |
 | Deploy | Docker, GitHub Actions `[DEPLOY]`, Caddy, Hetzner |
 
@@ -362,17 +365,17 @@ RabbitMQ is used only for the template's Keycloak user events; LockIn publishes 
 - [ ] On startup, phases expired during downtime are processed without replaying missed phases.
 - [ ] A concurrent command and expiry never create two `FocusSession` rows.
 
-**Frontend (later)**
+**Clients**
 
 - [ ] Remaining time accounts for the clock offset.
 - [ ] Manual: start on the computer → the TV runs within 1 s.
 - [ ] Manual: 30 s network outage → timer keeps running, state syncs afterwards.
-- [ ] Manual: the TV view is readable from 3 m and fully usable with the remote.
-- [ ] Audio plays only on the TV view.
+- [ ] Manual: the TV app is readable from 3 m and fully usable with the remote.
+- [ ] Audio plays only in the TV app.
 - [ ] Manual: TV links via QR code without typing on the remote.
 
 ## 11. Open questions
 
-- [ ] Several TV views open at once: should all play audio or only the most recent one?
+- [ ] Several TVs linked at once: should all play audio or only the most recent one?
 - [ ] Phase-end sound: generated tone in the browser or a file?
 - [ ] Which 3–5 streams form the seed data?

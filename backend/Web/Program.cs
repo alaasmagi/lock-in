@@ -22,6 +22,7 @@ else
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseCors(CorsConfiguration.WebClient);
 
 if (app.Environment.IsDevelopment())
 {

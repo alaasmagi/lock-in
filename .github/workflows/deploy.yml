@@ -52,6 +52,7 @@ jobs:
           KEYCLOAK_AUTHORITY: ${{ secrets.KEYCLOAK_AUTHORITY }}
           KEYCLOAK_CLIENT_ID: ${{ secrets.KEYCLOAK_CLIENT_ID }}
           KEYCLOAK_CLIENT_SECRET: ${{ secrets.KEYCLOAK_CLIENT_SECRET }}
+          CORS_ALLOWED_ORIGINS: ${{ secrets.CORS_ALLOWED_ORIGINS }}
         run: |
           set -euo pipefail
           : "${DATABASE_CONNECTION_STRING:?DATABASE_CONNECTION_STRING is required}"
@@ -68,6 +69,7 @@ jobs:
           : "${KEYCLOAK_AUTHORITY:?KEYCLOAK_AUTHORITY is required}"
           : "${KEYCLOAK_CLIENT_ID:?KEYCLOAK_CLIENT_ID is required}"
           : "${KEYCLOAK_CLIENT_SECRET:?KEYCLOAK_CLIENT_SECRET is required}"
+          : "${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS is required}"
           {
             printf 'ASPNETCORE_ENVIRONMENT=%s\n' "Production"
             printf 'APP_PORT=%s\n' "${APP_PORT}"
@@ -88,6 +90,7 @@ jobs:
             printf 'KEYCLOAK_AUTHORITY=%s\n' "${KEYCLOAK_AUTHORITY}"
             printf 'KEYCLOAK_CLIENT_ID=%s\n' "${KEYCLOAK_CLIENT_ID}"
             printf 'KEYCLOAK_CLIENT_SECRET=%s\n' "${KEYCLOAK_CLIENT_SECRET}"
+            printf 'CORS_ALLOWED_ORIGINS=%s\n' "${CORS_ALLOWED_ORIGINS}"
           } > .env
           chmod 600 .env
 

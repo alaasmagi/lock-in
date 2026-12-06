@@ -97,6 +97,28 @@ public static class RequiredConfiguration
         };
     }
 
+    public static IReadOnlyList<string> CorsAllowedOrigins()
+    {
+        var origins = Required(
+                Environment.GetEnvironmentVariable("CORS_ALLOWED_ORIGINS"),
+                "Comma-separated origins of the web client",
+                "CORS_ALLOWED_ORIGINS")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        foreach (var origin in origins)
+        {
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) ||
+                uri.GetLeftPart(UriPartial.Authority) != origin)
+            {
+                throw new InvalidOperationException(
+                    $"CORS_ALLOWED_ORIGINS must contain only origins like https://app.example.com, got '{origin}'.");
+            }
+        }
+
+        return origins;
+    }
+
     public static string? GlitchtipDsn() => Optional("GLITCHTIP_DSN");
 
     public static string GlitchtipRelease()
