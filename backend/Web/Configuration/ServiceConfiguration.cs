@@ -40,6 +40,7 @@ public static class ServiceConfiguration
         var redisConnectionString = RequiredConfiguration.RedisConnectionString();
         var baseCacheOptions = RequiredConfiguration.BaseCacheOptions();
         var apiRateLimitOptions = RequiredConfiguration.ApiRateLimitOptions();
+        var corsAllowedOrigins = RequiredConfiguration.CorsAllowedOrigins();
 
         builder.WebHost.UseUrls($"http://+:{appPort}");
         builder.ConfigureApplicationLogging();
@@ -52,7 +53,8 @@ public static class ServiceConfiguration
             .AddApplicationCache(redisConnectionString, baseCacheOptions)
             .AddApplicationMessaging(rabbitMqOptions, appMessagingOptions)
             .AddApplicationMvc()
-            .AddApplicationApi(apiRateLimitOptions);
+            .AddApplicationApi(apiRateLimitOptions)
+            .AddWebClientCors(corsAllowedOrigins);
 
         builder.Services.ConfigureForwardedHeaders();
     }

@@ -1,0 +1,6 @@
+/* alaasmagi design system — import this once (components import it via the barrel). */
+@import "./tokens/typography.css";
+@import "./tokens/primitives.css";
+@import "./tokens/theme.css";
+@import "./tokens/dimension.css";
+@import "./components.css";
