@@ -2,6 +2,7 @@ using Base.Cache;
 using Base.Keycloak.Authentication;
 using Base.Message.RabbitMQ;
 using External.RabbitMQ;
+using Web.MVC.Controllers;
 
 namespace Web.Configuration;
 
@@ -39,7 +40,9 @@ public static class RequiredConfiguration
                 "Keycloak client secret",
                 "KEYCLOAK_CLIENT_SECRET"),
             RequireHttpsMetadata = !authority.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase) &&
-                                   !authority.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase)
+                                   !authority.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase),
+            LoginPath = AdminController.SignInPath,
+            AccessDeniedPath = AdminController.AccessDeniedPath
         };
     }
 

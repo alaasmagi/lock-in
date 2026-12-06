@@ -1,0 +1,79 @@
+@using Web.MVC
+@model DTO.Web.MusicSourceDto
+@{
+    Layout = "_AdminLayout";
+    var isNew = Model.Id == Guid.Empty;
+    ViewData["Title"] = isNew ? "Add source" : "Edit source";
+    var formErrors = ViewData.ModelState[string.Empty]?.Errors.Select(e => e.ErrorMessage).ToList() ?? [];
+
+    string FieldClass(string field) => ViewData.ModelState[field]?.Errors.Count > 0 ? "ds-field ds-field--error" : "ds-field";
+    string? FieldError(string field) => ViewData.ModelState[field]?.Errors.FirstOrDefault()?.ErrorMessage;
+}
+<header class="admin-page-header">
+    <div class="admin-page-header__title">
+        <span class="ds-label-sm admin-kicker">Music sources</span>
+        <h1 class="ds-h1">@ViewData["Title"]</h1>
+    </div>
+</header>
+
+<form class="admin-panel admin-form" method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@(isNew ? null : Model.Id)" novalidate>
+    @foreach (var message in formErrors)
+    {
+        <div role="alert" class="ds-alert ds-tone--danger">
+            @Icons.Svg("circle-x", 20)
+            <div class="ds-alert__body"><span class="ds-alert__message">@message</span></div>
+        </div>
+    }
+    <input type="hidden" asp-for="ConcurrencyToken"/>
+
+    <div class="@FieldClass(nameof(Model.Title))">
+        <label class="ds-field__label" asp-for="Title">Title</label>
+        <div class="ds-field__control"><input class="ds-field__input" asp-for="Title" placeholder=" "/></div>
+        @if (FieldError(nameof(Model.Title)) is { } titleError)
+        {
+            <span class="ds-field__helper" role="alert">@titleError</span>
+        }
+    </div>
+
+    <div class="@FieldClass(nameof(Model.StreamUrl))">
+        <label class="ds-field__label" asp-for="StreamUrl">Stream URL</label>
+        <div class="ds-field__control"><input class="ds-field__input" asp-for="StreamUrl" type="url" placeholder=" "/></div>
+        @if (FieldError(nameof(Model.StreamUrl)) is { } urlError)
+        {
+            <span class="ds-field__helper" role="alert">@urlError</span>
+        }
+    </div>
+
+    <div class="@FieldClass(nameof(Model.SortOrder)) admin-form__sort-order">
+        <label class="ds-field__label" asp-for="SortOrder">Sort order</label>
+        <div class="ds-field__control"><input class="ds-field__input" asp-for="SortOrder" placeholder=" "/></div>
+        @if (FieldError(nameof(Model.SortOrder)) is { } sortError)
+        {
+            <span class="ds-field__helper" role="alert">@sortError</span>
+        }
+    </div>
+
+    <div role="status" class="ds-alert ds-tone--info">
+        @Icons.Svg("info", 20)
+        <div class="ds-alert__body"><span class="ds-alert__message">Only https:// streams are accepted. “Test stream” plays a 5 second preview in this browser.</span></div>
+    </div>
+    <div role="alert" class="ds-alert ds-tone--danger" data-stream-test-error hidden>
+        @Icons.Svg("circle-x", 20)
+        <div class="ds-alert__body"><span class="ds-alert__message">The stream could not be played. Check that the URL is an https:// audio stream.</span></div>
+    </div>
+
+    <label class="ds-choice ds-checkbox">
+        <input class="ds-choice__input" asp-for="IsActive" type="checkbox"/>
+        <span class="ds-choice__box">@Icons.Svg("check", 16)</span>
+        Active — visible to users
+    </label>
+
+    <div class="admin-form__actions">
+        <button type="submit" class="ds-button ds-button--primary"><span class="ds-button__content">Save source</span></button>
+        <a class="ds-button ds-button--ghost" asp-action="Index"><span class="ds-button__content">Cancel</span></a>
+        <button type="button" class="ds-button ds-button--secondary" data-stream-test="StreamUrl">
+            <span class="ds-button__content">@Icons.Svg("play", 18) Test stream</span>
+            <template>@Icons.Svg("loader", 18, "ds-button__spinner")</template>
+        </button>
+    </div>
+</form>

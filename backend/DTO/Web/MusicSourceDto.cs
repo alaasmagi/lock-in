@@ -15,9 +15,11 @@ public record MusicSourceDto
 
     [Required]
     [StringLength(MusicSource.StreamUrlMaxLength)]
+    [Display(Name = "Stream URL")]
     public string StreamUrl { get; init; } = default!;
 
     public bool IsActive { get; init; }
 
+    [Display(Name = "Sort order")]
     public int SortOrder { get; init; }
 }
