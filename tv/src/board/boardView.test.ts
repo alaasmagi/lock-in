@@ -1,6 +1,6 @@
 import { playerDto, sourceDto, timerDto, todoDto } from '../test/fixtures'
 import type { Board } from './boardStore'
-import { activeTask, currentSource, nextTasks } from './boardView'
+import { activeTask, currentSource, heroTask, nextTasks } from './boardView'
 
 const board = (patch: Partial<Board> = {}): Board => ({
   loaded: true,
@@ -19,10 +19,16 @@ describe('boardView', () => {
     expect(activeTask(board())).toBeNull()
   })
 
-  it('lists the next 3 open tasks without the active one', () => {
+  it('titles the active task, or the first open task without one', () => {
+    expect(heroTask(board({ timer: timerDto({ activeTodoId: 'c' }) }))?.id).toBe('c')
+    expect(heroTask(board())?.id).toBe('a')
+    expect(heroTask(board({ todos: [] }))).toBeNull()
+  })
+
+  it('lists the next 3 open tasks after the title task', () => {
     expect(nextTasks(board({ timer: timerDto({ activeTodoId: 'b' }) })).map((t) => t.id)).toEqual(['a', 'c', 'd'])
-    expect(nextTasks(board()).map((t) => t.id)).toEqual(['a', 'b', 'c'])
-    expect(nextTasks(board({ todos: [todoDto('a')] })).map((t) => t.id)).toEqual(['a'])
+    expect(nextTasks(board()).map((t) => t.id)).toEqual(['b', 'c', 'd'])
+    expect(nextTasks(board({ todos: [todoDto('a')] }))).toEqual([])
   })
 
   it('finds the selected source, or none', () => {

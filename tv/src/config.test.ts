@@ -4,6 +4,7 @@ const env = {
   EXPO_PUBLIC_API_BASE_URL: 'https://api.example.com/',
   EXPO_PUBLIC_KEYCLOAK_AUTHORITY: 'https://auth.example.com/realms/lock-in/',
   EXPO_PUBLIC_KEYCLOAK_CLIENT_ID: 'lock-in-tv',
+  EXPO_PUBLIC_WEB_LINK_URL: 'https://lockin.example.com/link/',
 }
 
 describe('readConfig', () => {
@@ -12,6 +13,7 @@ describe('readConfig', () => {
       apiBaseUrl: 'https://api.example.com',
       keycloakAuthority: 'https://auth.example.com/realms/lock-in',
       keycloakClientId: 'lock-in-tv',
+      webLinkUrl: 'lockin.example.com/link',
       glitchtipDsn: '',
     })
   })
@@ -22,7 +24,12 @@ describe('readConfig', () => {
     )
   })
 
-  it.each(['EXPO_PUBLIC_API_BASE_URL', 'EXPO_PUBLIC_KEYCLOAK_AUTHORITY', 'EXPO_PUBLIC_KEYCLOAK_CLIENT_ID'] as const)(
+  it.each([
+    'EXPO_PUBLIC_API_BASE_URL',
+    'EXPO_PUBLIC_KEYCLOAK_AUTHORITY',
+    'EXPO_PUBLIC_KEYCLOAK_CLIENT_ID',
+    'EXPO_PUBLIC_WEB_LINK_URL',
+  ] as const)(
     'throws when %s is missing or blank',
     (name) => {
       expect(() => readConfig({ ...env, [name]: undefined })).toThrow(name)
