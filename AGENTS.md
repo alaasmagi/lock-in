@@ -115,7 +115,7 @@ Run the relevant build/test/lint commands (Section 6) before saying a step is do
 - Dev server for an installed development build: `npm start`
 - Lint / typecheck: `npm run type-check`
 - Test: `npm test`
-- Release build: EAS Build (set up in the release phase).
+- Release build (Android TV AAB for Google Play): `npx eas-cli build --platform android --profile production`; installable APK: `--profile preview`. Profiles are in `tv/eas.json`; the full release steps are in `docs/tv-release.md`. `versionCode` is kept by EAS; raise `version` in `app.json` for a user-visible release.
 - Config comes from `EXPO_PUBLIC_*` variables in `tv/.env` / `tv/.env.example` (same sync rules as Section 10), read only through `src/config.ts`; each variable is read by its full name so Expo can inline it. For EAS builds they are set as EAS project environment variables, not in `deploy.yml`.
 - UI uses `src/theme/tokens.ts` (generated: `node scripts/gen-tokens.mjs` after copying the design-system CSS again; never edit it) and `src/theme/tvScale.ts` (text and layout sizes read from the TV frames). No literal colours or sizes in components.
 - Decisions where the design, spec and backend disagree are in `docs/tv-app-decisions.md`; follow them.
