@@ -3,9 +3,9 @@ import { config } from '../config'
 
 export const BOARD_HUB_PATH = '/hubs/board'
 
-const RETRY_DELAYS_MS = [0, 2_000, 5_000, 10_000, 30_000]
+const RETRY_DELAYS_MS = [0, 2_000, 5_000, 10_000]
 
-/** Never gives up: after the last step it keeps retrying every 30 s until the network is back. */
+/** Never gives up: after the last step it keeps retrying every 10 s, so state syncs soon after an outage ends (spec Section 10). */
 export function nextRetryDelay(context: Pick<RetryContext, 'previousRetryCount'>): number {
   return RETRY_DELAYS_MS[Math.min(context.previousRetryCount, RETRY_DELAYS_MS.length - 1)]!
 }
