@@ -2,6 +2,8 @@ import { render, screen, act } from '@testing-library/react-native'
 import type { TimerDto } from '../api/types'
 import { getState } from '../api/board'
 import { applyPlayer, applyTodos, getBoard, loadBoard, resetBoard, setConnection } from '../board/boardStore'
+import { AppState, type AppStateStatus } from 'react-native'
+import { applyPlayback, stopPlayback } from '../audio/audioController'
 import { handleRemoteKey } from '../board/remote'
 import { startRealtime, stopRealtime } from '../realtime/connection'
 import { playerDto, sourceDto, stateDto, timerDto, todoDto } from '../test/fixtures'
@@ -12,6 +14,7 @@ jest.mock('../realtime/connection', () => ({ startRealtime: jest.fn(() => Promis
 jest.mock('../board/remote', () => ({ handleRemoteKey: jest.fn() }))
 jest.mock('../api/board', () => ({ getState: jest.fn() }))
 jest.mock('../monitoring', () => ({ reportError: jest.fn() }))
+jest.mock('../audio/audioController', () => ({ applyPlayback: jest.fn(), stopPlayback: jest.fn() }))
 
 // The hook is untyped at this path, so the test reads the mock back instead of importing it.
 const useTVEventHandler = jest.requireMock<{ default: jest.Mock }>('react-native/Libraries/Components/TV/useTVEventHandler').default
@@ -185,5 +188,42 @@ describe('BoardScreen', () => {
     handler({ eventType: 'select' } as never)
 
     expect(handleRemoteKey).toHaveBeenCalledWith('select')
+  })
+
+  it('plays the selected station and stops it when the board closes', async () => {
+    await loadFrameBoard(focusRunning())
+    const { unmount } = await render(<BoardScreen />)
+
+    expect(applyPlayback).toHaveBeenLastCalledWith({ url: 'https://radio.test/s1', volume: 0.5 })
+
+    await act(() => unmount())
+    expect(stopPlayback).toHaveBeenCalled()
+  })
+
+  it('follows volume changes from other devices', async () => {
+    await loadFrameBoard(focusRunning())
+    await renderBoard()
+
+    await act(() => applyPlayer(playerDto({ currentSourceId: 's1', isPlaying: true, volume: 55 })))
+
+    expect(applyPlayback).toHaveBeenLastCalledWith({ url: 'https://radio.test/s1', volume: 0.55 })
+  })
+
+  it('stops the music in the background and reloads the state and resumes when back', async () => {
+    let onChange: (state: AppStateStatus) => void = () => {}
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+      onChange = listener as typeof onChange
+      return { remove: jest.fn() } as never
+    })
+    await loadFrameBoard(focusRunning())
+    await renderBoard()
+    jest.mocked(getState).mockClear()
+
+    await act(() => onChange('background'))
+    expect(applyPlayback).toHaveBeenLastCalledWith({ url: null, volume: 0.5 })
+
+    await act(async () => onChange('active'))
+    expect(getState).toHaveBeenCalledTimes(1)
+    expect(applyPlayback).toHaveBeenLastCalledWith({ url: 'https://radio.test/s1', volume: 0.5 })
   })
 })
