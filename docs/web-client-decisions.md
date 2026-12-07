@@ -16,7 +16,13 @@ Where the Figma designs (section *LockIn*), `docs/spec.md` and the backend in `/
 | h | Mobile 09: "Press OK on the remote once to allow sound" | Spec §7: native audio, no "Press OK to start" step | Text: "Your TV now shows LockIn. Control everything from here." |
 | i | Mobile 06 menu: **Open TV view** item, no **Link a TV** item | Spec §7: the mobile menu holds Settings and Link a TV | The menu has Settings and Link a TV (→ `/link`); Open TV view is left out |
 | j | Mobile 02 / Desktop 03: "Session 2 of 4", "2 of 4" | — (no conflict) | Derived from `cycleFocusCount` and `longBreakEvery` in `TimerDto`, not from today's sessions |
-| k | Desktop 02–07: now-playing card when no source is selected | No frame shows `currentSourceId = null` | Open: design needed before Phase 2 |
+| k | Desktop 02–07: now-playing card when no source is selected | No frame shows `currentSourceId = null` | The Desktop 02 card with the title "No station", the subtitle "Pick a station below" and play/pause disabled |
+| l | Board: a command fails (other than a stale token) | No frame shows an error | A design-system danger Toast "Could not save the change" with the server's message, also reported to GlitchTip. A stale token (412/428) only reloads the state |
+| m | Board: before the first state load | No loading frame | Only the page header is shown until `GET /api/v1/state` has loaded |
+| n | Todo row: how the *Editing* state starts | The frame shows the state, not the trigger | Clicking the task title starts the edit; the checkbox stays a separate control |
+| o | Desktop 07 Offline: controls look enabled | The alert says "Changes are disabled until the connection is back" | Timer, task and music controls are disabled (design-system disabled style) while reconnecting |
+| p | Desktop 08: invalid phase length | No error frame | The design-system Input error state with "Enter a whole number from {min} to {max}." (backend ranges) |
+| q | Task drag and drop | No frame for the drag in progress | The browser's native drag image; the order updates on drop |
 
 ## Other decisions
 
@@ -25,3 +31,5 @@ Where the Figma designs (section *LockIn*), `docs/spec.md` and the backend in `/
 | D1 | Mobile 08 code entry uses segmented character boxes; the design system has no such component | The design-system Input is used, as on the Desktop 08 *Link a TV* card, prefilled from `?code=` |
 | D2 | Timer ring and the Figma *LockIn / …* components (Todo row, Source row, Progress bar, Volume slider, Cycle dots, Mobile tab bar) are not in the design-system code | Built in `frontend` as LockIn components from their Figma components, tokens only. Design-system components are thin Vue components over an unchanged copy of the design-system CSS |
 | D3 | Deployment | The web client is deployed on Vercel (own origin). The backend allows it through a CORS policy (`CORS_ALLOWED_ORIGINS`), without credentials: the client sends bearer tokens only |
+| D4 | Colours without a semantic token | Secondary text `#3e4043` (`--neutral-700`) → `--color-text-secondary`; now-playing art gradient end `#5c3dc7` → `--violet-700`; the jade side glow in the hero → `--color-status-success-solid` at 8 %. Headings use the design-system classes (`ds-h1`, `ds-h2`, `ds-h3`) |
+| D5 | Icons the design-system code does not have (timer, list-todo, music, radio, volume-2, grip-vertical, play, pause, skip-forward, rotate-ccw, target, tv) | Exported from the Figma icon set into `frontend/src/components/lockin/lockinIcons.ts`, as the admin UI does in `Web/MVC/Icons.cs` |
