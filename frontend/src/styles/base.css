@@ -1,0 +1,11 @@
+/* Page base for the web client (Figma: LockIn / Client · Desktop). Only design-system tokens; fixed sizes come from
+   the Figma frames where the design system has no token for them. */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--color-bg-canvas); color: var(--color-text-primary); font-family: var(--font-sans); }
+h1, h2, h3, p { margin: 0; }
+
+.app-eyebrow { color: var(--color-accent-text); text-transform: uppercase; letter-spacing: 0.06em; }
+.app-caption { color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
+.app-card { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); background: var(--color-bg-surface); border: var(--border-thin) solid var(--color-border-default); border-radius: var(--radius-lg); }
+.app-secondary { color: var(--color-text-secondary); }
