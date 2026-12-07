@@ -131,9 +131,9 @@ describe('connection store', () => {
 })
 
 describe('nextRetryDelay', () => {
-  it('backs off and then retries every 30 s forever', () => {
+  it('backs off and then retries every 10 s forever', () => {
     const delays = [0, 1, 2, 3, 4, 50].map((previousRetryCount) => hubModule.nextRetryDelay({ previousRetryCount }))
 
-    expect(delays).toEqual([0, 2_000, 5_000, 10_000, 30_000, 30_000])
+    expect(delays).toEqual([0, 2_000, 5_000, 10_000, 10_000, 10_000])
   })
 })
