@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import type { HubConnection } from '@microsoft/signalr'
 import { createBoardConnection, nextRetryDelay } from '../realtime/boardHub'
+import { isRemoteChange, isRemoteTodosChange } from '../realtime/localChanges'
 import type { MusicSourceDto, PlayerDto, SettingsDto, TimerDto, TodoDto } from '../types/api'
 import { useAuthStore } from './auth'
 import { useBoardStore } from './board'
@@ -11,6 +12,7 @@ import { useSettingsStore } from './settings'
 import { useSourcesStore } from './sources'
 import { useTasksStore } from './tasks'
 import { useTimerStore } from './timer'
+import { useToastsStore } from './toasts'
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting'
 
@@ -51,12 +53,35 @@ export const useConnectionStore = defineStore('connection', () => {
     const settings = useSettingsStore()
     const sources = useSourcesStore()
     const tasks = useTasksStore()
+    const toasts = useToastsStore()
 
-    hub.on('TimerChanged', (dto: TimerDto) => timer.apply(dto))
-    hub.on('PlayerChanged', (dto: PlayerDto) => player.apply(dto))
-    hub.on('SettingsChanged', (dto: SettingsDto) => settings.apply(dto))
+    // Decision e in docs/web-client-decisions.md: SignalR does not say which device made a change.
+    const notifyRemote = (remote: boolean) =>
+      remote &&
+      toasts.push({
+        key: 'remote-change',
+        tone: 'info',
+        title: 'Updated from another device',
+        description: 'This view now shows the latest state.',
+      })
+
+    hub.on('TimerChanged', (dto: TimerDto) => {
+      notifyRemote(isRemoteChange('timer', timer.timer, dto, clock.serverNow()))
+      timer.apply(dto)
+    })
+    hub.on('PlayerChanged', (dto: PlayerDto) => {
+      notifyRemote(isRemoteChange('player', player.player, dto, clock.serverNow()))
+      player.apply(dto)
+    })
+    hub.on('SettingsChanged', (dto: SettingsDto) => {
+      notifyRemote(isRemoteChange('settings', settings.settings, dto, clock.serverNow()))
+      settings.apply(dto)
+    })
     hub.on('SourcesChanged', (list: MusicSourceDto[]) => sources.apply(list))
-    hub.on('TodosChanged', (list: TodoDto[]) => void tasks.applyOpen(list))
+    hub.on('TodosChanged', (list: TodoDto[]) => {
+      notifyRemote(isRemoteTodosChange(tasks.open, list))
+      void tasks.applyOpen(list)
+    })
     hub.onreconnecting(() => (status.value = 'reconnecting'))
     hub.onreconnected(() => onConnected(hub))
     // Automatic reconnect never gives up, so a close here means the hub was stopped on purpose.

@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { updateSettings } from '../api/board'
+import { trackLocal } from '../realtime/localChanges'
 import type { SettingsDto, SettingsValues } from '../types/api'
 
 export const useSettingsStore = defineStore('settings', () => {
@@ -11,7 +12,8 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   async function save(values: SettingsValues): Promise<void> {
-    apply(await updateSettings(values, settings.value?.concurrencyToken ?? null))
+    const token = settings.value?.concurrencyToken ?? null
+    apply(await trackLocal('settings', () => updateSettings(values, token)))
   }
 
   return { settings, apply, save }

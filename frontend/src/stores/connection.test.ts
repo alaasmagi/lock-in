@@ -8,6 +8,7 @@ import { useConnectionStore } from './connection'
 import { usePlayerStore } from './player'
 import { useTasksStore } from './tasks'
 import { useTimerStore } from './timer'
+import { useToastsStore } from './toasts'
 
 vi.mock('../api/board')
 vi.mock('../realtime/boardHub', async (importOriginal) => ({
@@ -76,6 +77,16 @@ describe('connection store', () => {
     expect(useTimerStore().timer?.status).toBe('Running')
     expect(usePlayerStore().player?.volume).toBe(10)
     expect(useTasksStore().open.map((todo) => todo.id)).toEqual(['z'])
+  })
+
+  it('shows a toast for a change from another device but not for its own state', async () => {
+    await useConnectionStore().start()
+
+    hub.emit('TimerChanged', timerDto())
+    expect(useToastsStore().items).toEqual([])
+
+    hub.emit('TimerChanged', timerDto({ status: 'Paused', remainingMs: 60_000, concurrencyToken: 'timer-2' }))
+    expect(useToastsStore().items).toMatchObject([{ title: 'Updated from another device' }])
   })
 
   it('goes offline while reconnecting and reloads the state after reconnecting', async () => {

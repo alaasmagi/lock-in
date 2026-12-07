@@ -13,7 +13,14 @@ describe('readConfig', () => {
       apiBaseUrl: 'https://api.example.com',
       keycloakAuthority: 'https://auth.example.com/realms/lock-in',
       keycloakClientId: 'lock-in-web',
+      glitchtipDsn: '',
     })
+  })
+
+  it('reads the optional GlitchTip DSN', () => {
+    expect(readConfig({ ...env, VITE_GLITCHTIP_DSN: ' https://key@glitchtip.example.com/1 ' }).glitchtipDsn).toBe(
+      'https://key@glitchtip.example.com/1',
+    )
   })
 
   it.each(['VITE_API_BASE_URL', 'VITE_KEYCLOAK_AUTHORITY', 'VITE_KEYCLOAK_CLIENT_ID'] as const)(

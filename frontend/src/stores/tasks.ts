@@ -9,6 +9,7 @@ import {
   reorderTodos,
   updateTodo,
 } from '../api/board'
+import { trackLocal } from '../realtime/localChanges'
 import type { TodoDto } from '../types/api'
 
 export const useTasksStore = defineStore('tasks', () => {
@@ -38,7 +39,7 @@ export const useTasksStore = defineStore('tasks', () => {
   async function add(title: string): Promise<void> {
     const trimmed = title.trim()
     if (!trimmed) return
-    const created = await createTodo(trimmed)
+    const created = await trackLocal('todos', () => createTodo(trimmed))
     if (!open.value.some((todo) => todo.id === created.id)) open.value = [...open.value, created]
   }
 
@@ -46,25 +47,25 @@ export const useTasksStore = defineStore('tasks', () => {
     const todo = find(id)
     const trimmed = title.trim()
     if (!todo || !trimmed || trimmed === todo.title) return
-    replace(await updateTodo({ ...todo, title: trimmed }))
+    replace(await trackLocal('todos', () => updateTodo({ ...todo, title: trimmed })))
   }
 
   async function remove(id: string): Promise<void> {
     const todo = find(id)
     if (!todo) return
-    await deleteTodo(todo)
+    await trackLocal('todos', () => deleteTodo(todo))
     open.value = open.value.filter((item) => item.id !== id)
     if (done.value) done.value = done.value.filter((item) => item.id !== id)
   }
 
   async function complete(id: string): Promise<void> {
-    const completed = await completeTodo(id)
+    const completed = await trackLocal('todos', () => completeTodo(id))
     open.value = open.value.filter((item) => item.id !== id)
     if (done.value) done.value = [completed, ...done.value.filter((item) => item.id !== id)]
   }
 
   async function reopen(id: string): Promise<void> {
-    const reopened = await reopenTodo(id)
+    const reopened = await trackLocal('todos', () => reopenTodo(id))
     if (done.value) done.value = done.value.filter((item) => item.id !== id)
     open.value = [...open.value.filter((item) => item.id !== id), reopened]
   }
@@ -75,7 +76,7 @@ export const useTasksStore = defineStore('tasks', () => {
     const byId = new Map(previous.map((todo) => [todo.id, todo]))
     open.value = ids.map((id) => byId.get(id)).filter((todo): todo is TodoDto => todo !== undefined)
     try {
-      open.value = await reorderTodos(ids)
+      open.value = await trackLocal('todos', () => reorderTodos(ids))
     } catch (error) {
       open.value = previous
       throw error
