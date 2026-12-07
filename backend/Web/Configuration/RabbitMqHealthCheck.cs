@@ -3,9 +3,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Web.Configuration;
 
-/// <summary>
-/// Reports whether the shared RabbitMQ connection is open.
-/// </summary>
 public class RabbitMqHealthCheck(RabbitMqConnectionManager connections) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)

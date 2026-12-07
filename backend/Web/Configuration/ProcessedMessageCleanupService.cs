@@ -2,9 +2,6 @@ using Contracts.Application;
 
 namespace Web.Configuration;
 
-/// <summary>
-/// Deletes processed message ids older than the retention period once a day.
-/// </summary>
 public class ProcessedMessageCleanupService(
     IServiceScopeFactory scopeFactory,
     ILogger<ProcessedMessageCleanupService> logger) : BackgroundService

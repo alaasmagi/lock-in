@@ -3,9 +3,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Web.Configuration;
 
-/// <summary>
-/// Reports whether the application database is reachable.
-/// </summary>
 public class DatabaseHealthCheck(AppDbContext dbContext) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
