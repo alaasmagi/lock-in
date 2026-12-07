@@ -49,6 +49,12 @@ export function sessionText(timer: TimerDto): string {
   return `Session ${Math.min(timer.cycleFocusCount + 1, timer.longBreakEvery)} of ${timer.longBreakEvery}`
 }
 
+/** Mobile 02/05 use the short form: "2 of 4" during focus, "2 of 4 done" on a break. */
+export function sessionShortText(timer: TimerDto): string {
+  if (isBreak(timer.phase)) return `${timer.cycleFocusCount} of ${timer.longBreakEvery} done`
+  return `${Math.min(timer.cycleFocusCount + 1, timer.longBreakEvery)} of ${timer.longBreakEvery}`
+}
+
 /** One bar per focus session in the cycle; the running or paused focus session is marked current. */
 export function cycleSegments(timer: TimerDto): CycleSegment[] {
   const currentIndex = timer.phase === 'Focus' && timer.status !== 'Idle' ? timer.cycleFocusCount : -1

@@ -5,6 +5,7 @@ import Button from '../components/ds/Button.vue'
 import Input from '../components/ds/Input.vue'
 import Switch from '../components/ds/Switch.vue'
 import { useCommand } from '../composables/useCommand'
+import { useIsMobile } from '../composables/useIsMobile'
 import { config } from '../config'
 import { useConnectionStore } from '../stores/connection'
 import { useSettingsStore } from '../stores/settings'
@@ -15,6 +16,7 @@ import { settingsErrors, toSettingsValues, type SettingsForm } from '../utils/se
 const settings = useSettingsStore()
 const connection = useConnectionStore()
 const run = useCommand()
+const isMobile = useIsMobile()
 
 const offline = computed(() => connection.status === 'reconnecting')
 const form = reactive<SettingsForm>(emptyForm())
@@ -57,17 +59,26 @@ function linkTv(): void {
 
 <template>
   <header class="settings-header">
-    <span class="ds-label-sm app-eyebrow">LockIn</span>
+    <span v-if="!isMobile" class="ds-label-sm app-eyebrow">LockIn</span>
     <h1 class="ds-h1">Settings</h1>
   </header>
-  <form class="app-card settings-card" novalidate @submit.prevent="save">
-    <h2 class="ds-h3">Pomodoro</h2>
-    <p class="ds-body app-secondary">Phase lengths in minutes. A long break follows every N focus sessions.</p>
+  <!-- Mobile 07: one column without the card, the intro, Cancel and the TV card (Link a TV is in the menu). -->
+  <form :class="isMobile ? 'settings-form--mobile' : 'app-card settings-card'" novalidate @submit.prevent="save">
+    <template v-if="!isMobile">
+      <h2 class="ds-h3">Pomodoro</h2>
+      <p class="ds-body app-secondary">Phase lengths in minutes. A long break follows every N focus sessions.</p>
+    </template>
     <div class="settings-row">
-      <Input v-model.number="form.focusMinutes" label="Focus" type="number" inputmode="numeric" :error="errors.focusMinutes" />
+      <Input
+        v-model.number="form.focusMinutes"
+        :label="isMobile ? 'Focus (min)' : 'Focus'"
+        type="number"
+        inputmode="numeric"
+        :error="errors.focusMinutes"
+      />
       <Input
         v-model.number="form.shortBreakMinutes"
-        label="Short break"
+        :label="isMobile ? 'Short break (min)' : 'Short break'"
         type="number"
         inputmode="numeric"
         :error="errors.shortBreakMinutes"
@@ -76,7 +87,7 @@ function linkTv(): void {
     <div class="settings-row">
       <Input
         v-model.number="form.longBreakMinutes"
-        label="Long break"
+        :label="isMobile ? 'Long break (min)' : 'Long break'"
         type="number"
         inputmode="numeric"
         :error="errors.longBreakMinutes"
@@ -91,13 +102,16 @@ function linkTv(): void {
     </div>
     <Switch v-model="form.autoStartBreaks" label="Start breaks automatically" />
     <Switch v-model="form.autoStartFocus" label="Start focus automatically" />
-    <Alert>Changes apply from the next phase. The running timer is not affected.</Alert>
+    <Alert v-if="isMobile">Changes apply from the next phase.</Alert>
+    <Alert v-else>Changes apply from the next phase. The running timer is not affected.</Alert>
     <div class="settings-actions">
-      <Button type="submit" :loading="saving" :disabled="offline || !valid || !settings.settings">Save settings</Button>
-      <Button variant="ghost" @click="reset">Cancel</Button>
+      <Button type="submit" :full-width="isMobile" :loading="saving" :disabled="offline || !valid || !settings.settings">
+        Save settings
+      </Button>
+      <Button v-if="!isMobile" variant="ghost" @click="reset">Cancel</Button>
     </div>
   </form>
-  <form class="app-card settings-card" @submit.prevent="linkTv">
+  <form v-if="!isMobile" class="app-card settings-card" @submit.prevent="linkTv">
     <h2 class="ds-h3">Link a TV</h2>
     <p class="ds-body app-secondary">
       Open the LockIn app on the TV. It shows a QR code and a short code: scan it with your phone, or type the code here.
@@ -116,6 +130,8 @@ function linkTv(): void {
 .settings-card { width: 720px; max-width: 100%; }
 .settings-row { display: flex; gap: var(--space-4); }
 .settings-row > * { flex: 1; }
+.settings-form--mobile { display: flex; flex-direction: column; gap: var(--space-4); }
+.settings-form--mobile .settings-row { flex-direction: column; }
 .settings-actions { display: flex; align-items: center; gap: var(--space-3); }
 .settings-link { display: flex; align-items: flex-end; gap: var(--space-3); }
 .settings-link__code { width: 280px; }
