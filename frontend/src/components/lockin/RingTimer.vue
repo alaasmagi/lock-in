@@ -2,38 +2,40 @@
 import { computed } from 'vue'
 import type { HeroTone } from '../../utils/boardText'
 
-const props = defineProps<{ progress: number; tone: HeroTone }>()
+const props = withDefaults(defineProps<{ progress: number; tone: HeroTone; size?: number }>(), { size: 280 })
 
-// Figma: 280 px ring, inner radius 90 % (14 px stroke), 16 px knob with a 4 px outside stroke at the end of the elapsed arc.
-const SIZE = 280
-const STROKE = 14
-const RADIUS = (SIZE - STROKE) / 2
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+// Figma: 280 px (desktop) or 236 px (mobile) ring with a 90 % inner radius, and a 16 / 14 px knob with a 4 px
+// outside stroke at the end of the elapsed arc.
+const STROKE = computed(() => props.size * 0.05)
+const RADIUS = computed(() => (props.size - STROKE.value) / 2)
+const CIRCUMFERENCE = computed(() => 2 * Math.PI * RADIUS.value)
+const KNOB_RADIUS = computed(() => Math.round(props.size / 35))
 
-const dashOffset = computed(() => CIRCUMFERENCE * (1 - props.progress))
+const dashOffset = computed(() => CIRCUMFERENCE.value * (1 - props.progress))
 const knob = computed(() => {
   const angle = 2 * Math.PI * props.progress - Math.PI / 2
-  return { x: SIZE / 2 + RADIUS * Math.cos(angle), y: SIZE / 2 + RADIUS * Math.sin(angle) }
+  const center = props.size / 2
+  return { x: center + RADIUS.value * Math.cos(angle), y: center + RADIUS.value * Math.sin(angle) }
 })
 </script>
 
 <template>
-  <div :class="['ring', `ring--${tone}`]">
-    <svg :viewBox="`0 0 ${SIZE} ${SIZE}`" :width="SIZE" :height="SIZE" aria-hidden="true">
-      <circle class="ring__track" :cx="SIZE / 2" :cy="SIZE / 2" :r="RADIUS" :stroke-width="STROKE" />
+  <div :class="['ring', `ring--${tone}`]" :style="{ width: `${size}px`, height: `${size}px` }">
+    <svg :viewBox="`0 0 ${size} ${size}`" :width="size" :height="size" aria-hidden="true">
+      <circle class="ring__track" :cx="size / 2" :cy="size / 2" :r="RADIUS" :stroke-width="STROKE" />
       <template v-if="tone !== 'idle'">
         <circle
           v-for="part in ['glow', 'progress']"
           :key="part"
           :class="`ring__${part}`"
-          :cx="SIZE / 2"
-          :cy="SIZE / 2"
+          :cx="size / 2"
+          :cy="size / 2"
           :r="RADIUS"
           :stroke-width="STROKE"
           :stroke-dasharray="CIRCUMFERENCE"
           :stroke-dashoffset="dashOffset"
         />
-        <circle class="ring__knob" :cx="knob.x" :cy="knob.y" r="8" stroke-width="4" />
+        <circle class="ring__knob" :cx="knob.x" :cy="knob.y" :r="KNOB_RADIUS" stroke-width="4" />
       </template>
     </svg>
     <div class="ring__readout"><slot /></div>
@@ -41,7 +43,7 @@ const knob = computed(() => {
 </template>
 
 <style scoped>
-.ring { position: relative; flex-shrink: 0; width: 280px; height: 280px; --ring-color: var(--color-accent-solid); }
+.ring { position: relative; flex-shrink: 0; --ring-color: var(--color-accent-solid); }
 .ring--break { --ring-color: var(--color-status-success-solid); }
 .ring--paused { --ring-color: var(--color-text-muted); }
 .ring svg { display: block; overflow: visible; }

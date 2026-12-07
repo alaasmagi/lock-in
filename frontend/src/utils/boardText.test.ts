@@ -8,6 +8,7 @@ import {
   openTasksText,
   readoutDetail,
   readoutLabel,
+  sessionShortText,
   sessionText,
   taskEyebrow,
 } from './boardText'
@@ -58,6 +59,11 @@ describe('board text', () => {
     expect(sessionText(running)).toBe('Session 2 of 4')
     expect(sessionText(timerDto({ phase: 'ShortBreak', cycleFocusCount: 2 }))).toBe('2 of 4 sessions done')
     expect(sessionText(timerDto({ phase: 'LongBreak', cycleFocusCount: 4 }))).toBe('4 of 4 sessions done')
+  })
+
+  it('has a short session form for mobile', () => {
+    expect(sessionShortText(running)).toBe('2 of 4')
+    expect(sessionShortText(timerDto({ phase: 'ShortBreak', cycleFocusCount: 2 }))).toBe('2 of 4 done')
   })
 
   it('marks done, current and remaining cycle segments', () => {

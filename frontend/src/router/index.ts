@@ -9,8 +9,12 @@ export const routes = [
     component: AppShell,
     meta: { requiresAuth: true },
     children: [
+      // Timer, Tasks and Music are the mobile tabs; on desktop all three show the board.
       { path: '', name: 'board', component: () => import('../views/BoardView.vue') },
+      { path: 'tasks', name: 'tasks', component: () => import('../views/BoardView.vue') },
+      { path: 'music', name: 'music', component: () => import('../views/BoardView.vue') },
       { path: 'settings', name: 'settings', component: () => import('../views/SettingsView.vue') },
+      { path: 'link', name: 'link', component: () => import('../views/LinkView.vue') },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },

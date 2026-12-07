@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import HeroTimer from '../components/board/HeroTimer.vue'
 import MusicCard from '../components/board/MusicCard.vue'
 import TasksCard from '../components/board/TasksCard.vue'
 import Alert from '../components/ds/Alert.vue'
+import MobileMusic from '../components/mobile/MobileMusic.vue'
+import MobileTimer from '../components/mobile/MobileTimer.vue'
 import { useCommand } from '../composables/useCommand'
+import { useIsMobile } from '../composables/useIsMobile'
 import { useSpaceKey } from '../composables/useSpaceKey'
 import { useAuthStore } from '../stores/auth'
 import { useBoardStore } from '../stores/board'
@@ -19,6 +23,8 @@ const connection = useConnectionStore()
 const tasks = useTasksStore()
 const timer = useTimerStore()
 const run = useCommand()
+const route = useRoute()
+const isMobile = useIsMobile()
 
 const offline = computed(() => connection.status === 'reconnecting')
 const today = formatToday(new Date())
@@ -36,20 +42,33 @@ useSpaceKey(() => {
 </script>
 
 <template>
-  <header class="board-header">
-    <span class="ds-label-sm app-eyebrow">{{ today }}</span>
-    <h1 class="ds-h1">Lock in, {{ auth.firstName }}.</h1>
-    <p class="ds-body app-secondary">{{ openTasksText(tasks.open.length) }}</p>
-  </header>
-  <Alert v-if="offline" tone="warning" title="Connection lost">
-    Reconnecting… The timer keeps running on this device. Changes are disabled until the connection is back.
-  </Alert>
-  <template v-if="board.loaded">
-    <HeroTimer />
-    <div class="board-content">
-      <TasksCard />
-      <MusicCard />
-    </div>
+  <template v-if="isMobile">
+    <!-- Decision u: the desktop offline alert, at the top of the mobile tab. -->
+    <Alert v-if="offline" tone="warning" title="Connection lost">
+      Reconnecting… The timer keeps running on this device. Changes are disabled until the connection is back.
+    </Alert>
+    <template v-if="board.loaded">
+      <TasksCard v-if="route.name === 'tasks'" mobile />
+      <MobileMusic v-else-if="route.name === 'music'" />
+      <MobileTimer v-else />
+    </template>
+  </template>
+  <template v-else>
+    <header class="board-header">
+      <span class="ds-label-sm app-eyebrow">{{ today }}</span>
+      <h1 class="ds-h1">Lock in, {{ auth.firstName }}.</h1>
+      <p class="ds-body app-secondary">{{ openTasksText(tasks.open.length) }}</p>
+    </header>
+    <Alert v-if="offline" tone="warning" title="Connection lost">
+      Reconnecting… The timer keeps running on this device. Changes are disabled until the connection is back.
+    </Alert>
+    <template v-if="board.loaded">
+      <HeroTimer />
+      <div class="board-content">
+        <TasksCard />
+        <MusicCard />
+      </div>
+    </template>
   </template>
 </template>
 

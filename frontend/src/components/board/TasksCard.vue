@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useCommand } from '../../composables/useCommand'
+import { useLongPressReorder } from '../../composables/useLongPressReorder'
 import { useConnectionStore } from '../../stores/connection'
 import { useTasksStore } from '../../stores/tasks'
 import { useTimerStore } from '../../stores/timer'
 import type { TodoDto } from '../../types/api'
+import { moveId } from '../../utils/reorder'
 import Badge from '../ds/Badge.vue'
 import Icon from '../ds/Icon.vue'
 import Input from '../ds/Input.vue'
 import TodoRow from '../lockin/TodoRow.vue'
+
+// mobile: Mobile 03 Tasks page (page header, compact rows, long-press reorder) instead of the Desktop board card.
+const props = defineProps<{ mobile?: boolean }>()
 
 const tasks = useTasksStore()
 const timer = useTimerStore()
@@ -19,6 +24,7 @@ const offline = computed(() => connection.status === 'reconnecting')
 const newTitle = ref('')
 const showCompleted = ref(false)
 const draggedId = ref<string | null>(null)
+const list = ref<HTMLElement | null>(null)
 
 function add(): void {
   const title = newTitle.value
@@ -30,48 +36,65 @@ function toggle(todo: TodoDto): void {
   void run(() => (todo.isDone ? tasks.reopen(todo.id) : tasks.complete(todo.id)))
 }
 
-function drop(targetId: string): void {
-  const moved = draggedId.value
-  draggedId.value = null
-  if (!moved || moved === targetId) return
-  const ids = tasks.open.map((todo) => todo.id).filter((id) => id !== moved)
-  ids.splice(ids.indexOf(targetId) + (indexOf(moved) < indexOf(targetId) ? 1 : 0), 0, moved)
-  void run(() => tasks.reorder(ids))
+function reorder(movedId: string, targetId: string): void {
+  const ids = tasks.open.map((todo) => todo.id)
+  const next = moveId(ids, movedId, targetId)
+  if (next !== ids) void run(() => tasks.reorder(next))
 }
 
-function indexOf(id: string): number {
-  return tasks.open.findIndex((todo) => todo.id === id)
+function drop(targetId: string): void {
+  if (draggedId.value) reorder(draggedId.value, targetId)
+  draggedId.value = null
+}
+
+const longPress = useLongPressReorder(list, reorder)
+
+function onTouchStart(event: TouchEvent, id: string): void {
+  if (props.mobile && !offline.value) longPress.onTouchStart(event, id)
 }
 </script>
 
 <template>
-  <section class="app-card tasks">
+  <section :class="mobile ? 'tasks tasks--page' : 'app-card tasks'">
     <header class="tasks__header">
-      <h2 class="ds-h3">Tasks</h2>
+      <h1 v-if="mobile" class="ds-h1">Tasks</h1>
+      <h2 v-else class="ds-h3">Tasks</h2>
       <Badge>{{ tasks.open.length }} open</Badge>
     </header>
     <Input
       v-model="newTitle"
       label="New task"
-      placeholder="What will you lock in on next? Press Enter to add"
+      :placeholder="mobile ? 'Add a task' : 'What will you lock in on next? Press Enter to add'"
       maxlength="200"
+      enterkeyhint="done"
       :disabled="offline"
       @keydown.enter.prevent="add"
     />
-    <ul v-if="tasks.open.length" class="tasks__list">
+    <ul
+      v-if="tasks.open.length"
+      ref="list"
+      class="tasks__list"
+      @touchmove="longPress.onTouchMove"
+      @touchend="longPress.onTouchEnd"
+      @touchcancel="longPress.onTouchEnd"
+    >
       <li
         v-for="todo in tasks.open"
         :key="todo.id"
-        :draggable="!offline"
+        :data-reorder-id="todo.id"
+        :class="{ 'tasks__item--lifted': longPress.draggingId.value === todo.id }"
+        :draggable="!mobile && !offline"
         @dragstart="draggedId = todo.id"
         @dragend="draggedId = null"
         @dragover.prevent
         @drop.prevent="drop(todo.id)"
+        @touchstart.passive="onTouchStart($event, todo.id)"
       >
         <TodoRow
           :todo="todo"
           :active="todo.id === timer.timer?.activeTodoId"
           :disabled="offline"
+          :compact="mobile"
           @toggle="toggle(todo)"
           @set-active="run(() => timer.setActiveTodo(todo.id))"
           @remove="run(() => tasks.remove(todo.id))"
@@ -91,17 +114,29 @@ function indexOf(id: string): number {
       </button>
       <ul v-if="showCompleted" class="tasks__list">
         <li v-for="todo in tasks.done" :key="todo.id">
-          <TodoRow :todo="todo" :disabled="offline" @toggle="toggle(todo)" @remove="run(() => tasks.remove(todo.id))" />
+          <TodoRow
+            :todo="todo"
+            :disabled="offline"
+            :compact="mobile"
+            @toggle="toggle(todo)"
+            @remove="run(() => tasks.remove(todo.id))"
+          />
         </li>
       </ul>
     </template>
+    <p v-if="mobile && tasks.open.length" class="ds-caption app-secondary">
+      Long-press a task to reorder. Tap the target to make it active.
+    </p>
   </section>
 </template>
 
 <style scoped>
 .tasks { flex: 1; min-width: 0; }
+.tasks--page { display: flex; flex-direction: column; gap: var(--space-4); }
 .tasks__header { display: flex; align-items: center; gap: var(--space-3); }
+.tasks--page .tasks__header { gap: var(--space-2); }
 .tasks__list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tasks__item--lifted { opacity: 0.6; }
 .tasks__empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-10) 0; text-align: center; }
 .tasks__empty p { max-width: 420px; }
 .tasks__empty-icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: var(--radius-xl); background: var(--color-accent-subtle); color: var(--color-accent-text); }

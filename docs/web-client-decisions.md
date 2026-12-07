@@ -22,7 +22,12 @@ Where the Figma designs (section *LockIn*), `docs/spec.md` and the backend in `/
 | n | Todo row: how the *Editing* state starts | The frame shows the state, not the trigger | Clicking the task title starts the edit; the checkbox stays a separate control |
 | o | Desktop 07 Offline: controls look enabled | The alert says "Changes are disabled until the connection is back" | Timer, task and music controls are disabled (design-system disabled style) while reconnecting |
 | p | Desktop 08: invalid phase length | No error frame | The design-system Input error state with "Enter a whole number from {min} to {max}." (backend ranges) |
-| q | Task drag and drop | No frame for the drag in progress | The browser's native drag image; the order updates on drop |
+| q | Task drag and drop | No frame for the drag in progress | Desktop: the browser's native drag image. Mobile (long-press): the lifted row is shown at reduced opacity. The order updates on drop |
+| r | Widths between 375 and 1279 px | The spec defines desktop as 1280 px and up and mobile as 375 px and up | Below 1280 px the mobile layout, with the content column capped at 640 px and centered |
+| s | Mobile 02 and 04: the player when paused or without a station | Only the playing state is designed | Paused: a neutral "Paused" badge, "Paused · volume N", "Play music". No station: no badge, "No station" with "Pick a station below" (Music) or "Pick a station in Music" (Timer tab), play disabled |
+| t | Mobile 09 "TV linked" | Keycloak's device verification shows its own success page and never returns to the client | Skipped. `/link` only takes the code and sends the user to Keycloak; Keycloak's page confirms the link |
+| u | Mobile: offline, toasts and command errors | No mobile frames | The desktop pieces: the same Alert at the top of the tab, the hero Offline badge and "running locally", disabled controls; toasts above the tab bar, 16 px from the edges |
+| v | Mobile 03: editing a task | The frame shows no edit state | As on desktop (decision n): tapping the title starts the inline edit |
 
 ## Other decisions
 

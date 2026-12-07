@@ -6,7 +6,8 @@ import Checkbox from '../ds/Checkbox.vue'
 import Icon from '../ds/Icon.vue'
 import IconButton from '../ds/IconButton.vue'
 
-const props = defineProps<{ todo: TodoDto; active?: boolean; disabled?: boolean }>()
+// compact: Mobile 03 rows without the grip and the pomodoro estimate.
+const props = defineProps<{ todo: TodoDto; active?: boolean; disabled?: boolean; compact?: boolean }>()
 const emit = defineEmits<{
   toggle: []
   setActive: []
@@ -34,8 +35,13 @@ function save(): void {
 </script>
 
 <template>
-  <div :class="['todo-row', { 'todo-row--active': active, 'todo-row--done': todo.isDone, 'todo-row--editing': editing }]">
-    <span class="todo-row__grip" aria-hidden="true"><Icon name="grip-vertical" :size="20" /></span>
+  <div
+    :class="[
+      'todo-row',
+      { 'todo-row--active': active, 'todo-row--done': todo.isDone, 'todo-row--editing': editing, 'todo-row--compact': compact },
+    ]"
+  >
+    <span v-if="!compact" class="todo-row__grip" aria-hidden="true"><Icon name="grip-vertical" :size="20" /></span>
     <template v-if="editing">
       <div class="ds-field__control todo-row__edit">
         <input
@@ -58,7 +64,7 @@ function save(): void {
       <button type="button" class="todo-row__title" :disabled="todo.isDone || disabled" @click="startEdit">
         {{ todo.title }}
       </button>
-      <span v-if="todo.estimatedPomodoros" class="todo-row__pomodoros" :title="`${todo.estimatedPomodoros} pomodoros estimated`">
+      <span v-if="todo.estimatedPomodoros && !compact" class="todo-row__pomodoros" :title="`${todo.estimatedPomodoros} pomodoros estimated`">
         <Icon name="timer" :size="16" />{{ todo.estimatedPomodoros }}
       </span>
       <Badge v-if="active" tone="accent">Active</Badge>
@@ -76,6 +82,7 @@ function save(): void {
 
 <style scoped>
 .todo-row { display: flex; align-items: center; gap: var(--space-3); height: 56px; padding: var(--space-2) var(--space-4); background: var(--color-bg-surface); border: var(--border-thin) solid var(--color-border-default); border-radius: var(--radius-md); }
+.todo-row--compact { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
 .todo-row--active { background: var(--color-accent-subtle); border-color: var(--color-accent-border); }
 .todo-row--editing { border-color: var(--color-accent-border); }
 .todo-row__grip { display: inline-flex; color: var(--color-text-secondary); cursor: grab; }

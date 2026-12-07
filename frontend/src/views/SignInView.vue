@@ -2,10 +2,12 @@
 import { useRoute } from 'vue-router'
 import Button from '../components/ds/Button.vue'
 import BrandMark from '../components/lockin/BrandMark.vue'
+import { useIsMobile } from '../composables/useIsMobile'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
 const route = useRoute()
+const isMobile = useIsMobile()
 
 function login(): void {
   const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/'
@@ -19,7 +21,8 @@ function login(): void {
       <BrandMark size="md" />
       <div class="sign-in__copy">
         <h1 class="ds-h2">Sign in</h1>
-        <p class="ds-body app-secondary">
+        <p v-if="isMobile" class="ds-body app-secondary">Sign in to control the timer, tasks and music on your TV.</p>
+        <p v-else class="ds-body app-secondary">
           Sign in to sync your tasks, timer and music between this computer, your phone and the TV.
         </p>
       </div>

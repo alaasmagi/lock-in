@@ -6,6 +6,7 @@ import { usePlayerStore } from '../../stores/player'
 import { useSourcesStore } from '../../stores/sources'
 import Icon from '../ds/Icon.vue'
 import IconButton from '../ds/IconButton.vue'
+import Equalizer from '../lockin/Equalizer.vue'
 import SourceRow from '../lockin/SourceRow.vue'
 import VolumeSlider from '../lockin/VolumeSlider.vue'
 
@@ -20,7 +21,6 @@ const playing = computed(() => Boolean(player.player?.isPlaying && player.curren
 const subtitle = computed(() =>
   !player.currentSource ? 'Pick a station below' : playing.value ? 'On the TV · Internet radio' : 'Paused',
 )
-const EQUALIZER_BARS = [14, 26, 18, 30, 10]
 </script>
 
 <template>
@@ -32,9 +32,7 @@ const EQUALIZER_BARS = [14, 26, 18, 30, 10]
         <span class="ds-h3 music__title">{{ player.currentSource?.title ?? 'No station' }}</span>
         <span class="ds-body-sm app-secondary">{{ subtitle }}</span>
       </div>
-      <span :class="['music__equalizer', { 'music__equalizer--playing': playing }]" aria-hidden="true">
-        <span v-for="(height, index) in EQUALIZER_BARS" :key="index" :style="playing ? { height: `${height}px` } : undefined" />
-      </span>
+      <Equalizer :playing="playing" />
     </div>
     <div class="music__player">
       <IconButton
@@ -66,9 +64,6 @@ const EQUALIZER_BARS = [14, 26, 18, 30, 10]
 .music__art { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 72px; height: 72px; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-accent-solid), var(--violet-700)); color: var(--color-text-on-accent); }
 .music__track { display: flex; flex: 1; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
 .music__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.music__equalizer { display: flex; align-items: flex-end; gap: var(--space-1); height: 32px; }
-.music__equalizer span { width: 5px; height: 4px; border-radius: var(--radius-full); background: var(--color-text-secondary); }
-.music__equalizer--playing span { background: var(--color-accent-solid); }
 .music__player { display: flex; align-items: center; gap: var(--space-4); }
 .music__sources { display: flex; flex-direction: column; gap: var(--space-2); }
 </style>
