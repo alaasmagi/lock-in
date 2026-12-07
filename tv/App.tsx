@@ -1,18 +1,29 @@
-import { useState } from 'react'
-import { Pressable, Text, View, useTVEventHandler } from 'react-native'
+import { useCallback, useEffect, useState } from 'react'
+import { onSignedOut, restoreSession } from './src/auth/session'
+import { Canvas } from './src/components/Canvas'
+import { initMonitoring, reportError } from './src/monitoring'
+import { BoardScreen } from './src/screens/BoardScreen'
+import { LinkScreen } from './src/screens/LinkScreen'
 
-// Phase 0 check that the remote reaches the app; replaced by the real screens in Phase 2.
+type Screen = 'starting' | 'link' | 'board'
+
+initMonitoring()
+
 export default function App() {
-  const [lastKey, setLastKey] = useState('none')
+  const [screen, setScreen] = useState<Screen>('starting')
+  const showBoard = useCallback(() => setScreen('board'), [])
 
-  useTVEventHandler((event) => setLastKey(event.eventType))
+  useEffect(() => {
+    onSignedOut(() => setScreen('link'))
+    restoreSession()
+      .then((linked) => setScreen(linked ? 'board' : 'link'))
+      .catch((error: unknown) => {
+        reportError(error)
+        setScreen('link')
+      })
+  }, [])
 
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      {/* Android TV delivers remote keys only while a view has focus. */}
-      <Pressable hasTVPreferredFocus>
-        <Text>Last remote key: {lastKey}</Text>
-      </Pressable>
-    </View>
-  )
+  if (screen === 'link') return <LinkScreen onLinked={showBoard} />
+  if (screen === 'board') return <BoardScreen />
+  return <Canvas>{null}</Canvas>
 }

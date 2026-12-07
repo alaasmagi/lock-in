@@ -117,6 +117,8 @@ Run the relevant build/test/lint commands (Section 6) before saying a step is do
 - Test: `npm test`
 - Release build: EAS Build (set up in the release phase).
 - Config comes from `EXPO_PUBLIC_*` variables in `tv/.env` / `tv/.env.example` (same sync rules as Section 10), read only through `src/config.ts`; each variable is read by its full name so Expo can inline it. For EAS builds they are set as EAS project environment variables, not in `deploy.yml`.
+- UI uses `src/theme/tokens.ts` (generated: `node scripts/gen-tokens.mjs` after copying the design-system CSS again; never edit it) and `src/theme/tvScale.ts` (text and layout sizes read from the TV frames). No literal colours or sizes in components.
+- Decisions where the design, spec and backend disagree are in `docs/tv-app-decisions.md`; follow them.
 - New logic (services, utils, hooks) gets unit tests in the same task. A task is not done until they exist and pass.
 
 ### UI (Frontend, Mobile & backend MVC views) - HARD rules

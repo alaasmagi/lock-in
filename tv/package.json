@@ -30,7 +30,7 @@
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "prebuild": "expo prebuild --clean --platform android",
-    "test": "jest",
+    "test": "TZ=UTC jest",
     "type-check": "tsc --noEmit"
   },
   "private": true,

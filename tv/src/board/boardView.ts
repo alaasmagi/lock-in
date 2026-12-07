@@ -8,10 +8,15 @@ export function activeTask(board: Board): TodoDto | null {
   return id ? (board.todos.find((todo) => todo.id === id) ?? null) : null
 }
 
-/** The open tasks after the active one, in the list order the server sends. */
+/** The big title: the active task, or without one the first open task. */
+export function heroTask(board: Board): TodoDto | null {
+  return activeTask(board) ?? board.todos[0] ?? null
+}
+
+/** The next 3 open tasks after the title task, in the list order the server sends. */
 export function nextTasks(board: Board): TodoDto[] {
-  const activeId = board.timer?.activeTodoId
-  return board.todos.filter((todo) => todo.id !== activeId).slice(0, NEXT_TASK_COUNT)
+  const heroId = heroTask(board)?.id
+  return board.todos.filter((todo) => todo.id !== heroId).slice(0, NEXT_TASK_COUNT)
 }
 
 export function currentSource(board: Board): MusicSourceDto | null {
