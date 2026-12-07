@@ -37,3 +37,6 @@ Where the Figma designs (section *LockIn*, frames `TV / 01` and `TV / 03–07`),
 | T7 | Remote keys while the connection is lost | Ignored, as web decision *o*; the timer keeps running from `endsAt` |
 | T8 | `SettingsChanged` | Not handled: the TV shows no settings, and a settings change also sends `TimerChanged` |
 | T9 | Declined code (`access_denied`) | A new code is shown, as for an expired one |
+| T10 | App in the background (Home on the remote) | The music stops on the TV only; the player state on the server stays as it is. Coming back reloads `GET /api/v1/state` and plays again if `isPlaying` is still true |
+| T11 | Play after a pause | The stream is released on pause and opened fresh on play, so a live radio stream starts at the live edge instead of an old buffer |
+| T12 | Keep-awake | The whole app (link screen and board) keeps the screen awake while it is open |

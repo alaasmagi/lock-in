@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Pressable, StyleSheet, Text, View, useTVEventHandler } from 'react-native'
 import type { TimerDto } from '../api/types'
-import { resetBoard, type Board } from '../board/boardStore'
+import { loadBoard, resetBoard, type Board } from '../board/boardStore'
 import {
   BREAK_NOTE,
   cycleSegments,
@@ -27,6 +27,8 @@ import { NowPlaying } from '../components/NowPlaying'
 import { RingTimer } from '../components/RingTimer'
 import { TopBar } from '../components/TopBar'
 import { useBoard } from '../hooks/useBoard'
+import { useAppActive } from '../hooks/useAppActive'
+import { useAudioSync } from '../hooks/useAudioSync'
 import { useNow } from '../hooks/useNow'
 import { startRealtime, stopRealtime } from '../realtime/connection'
 import { reportError } from '../monitoring'
@@ -117,6 +119,10 @@ export function BoardScreen() {
       resetBoard()
     }
   }, [])
+
+  // Events may have been missed in the background, so coming back reloads the whole state.
+  const appActive = useAppActive(() => void loadBoard().catch(reportError))
+  useAudioSync(board, appActive)
 
   useTVEventHandler((event) => void handleRemoteKey(event.eventType))
 
