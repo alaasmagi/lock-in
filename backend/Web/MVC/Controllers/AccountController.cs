@@ -13,7 +13,7 @@ public class AccountController : Controller
     {
         var redirectUri = Url.IsLocalUrl(returnUrl)
             ? returnUrl
-            : Url.Action("Index", "Home");
+            : Url.Action("Index", "Admin");
 
         return Challenge(
             new AuthenticationProperties
@@ -31,15 +31,9 @@ public class AccountController : Controller
         return SignOut(
             new AuthenticationProperties
             {
-                RedirectUri = Url.Action("Index", "Home")
+                RedirectUri = AdminController.SignInPath
             },
             CookieAuthenticationDefaults.AuthenticationScheme,
             OpenIdConnectDefaults.AuthenticationScheme);
-    }
-
-    [AllowAnonymous]
-    public IActionResult AccessDenied()
-    {
-        return View();
     }
 }

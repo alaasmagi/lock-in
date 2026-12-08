@@ -174,6 +174,9 @@ public static class ServiceConfiguration
                 options.ViewLocationFormats.Add("/MVC/Views/Shared/{0}.cshtml");
             });
 
+        // Unhandled exceptions outside Development return a ProblemDetails response; there is no error page design.
+        services.AddProblemDetails();
+
         return services;
     }
 

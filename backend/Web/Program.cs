@@ -16,7 +16,7 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler();
     app.UseHsts();
 }
 
@@ -42,10 +42,11 @@ app.UseRateLimiter();
 app.MapStaticAssets();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapHub<BoardHub>(BoardHub.Path);
+app.MapGet("/", () => Results.Redirect("/admin")).AllowAnonymous();
 
 app.MapControllerRoute(
         name: "default",
-        pattern: "{controller=Home}/{action=Index}/{id?}")
+        pattern: "{controller}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.Run();
