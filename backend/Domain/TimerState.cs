@@ -4,9 +4,6 @@ using Base.DTO;
 
 namespace Domain;
 
-/// <summary>
-/// The user's pomodoro timer and its state machine; time comes from the given <see cref="TimeProvider"/>.
-/// </summary>
 public class TimerState : BaseEntityUserWithConcurrency
 {
     public const string InvalidTransitionCode = "INVALID_TIMER_TRANSITION";
