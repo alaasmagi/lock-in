@@ -99,11 +99,13 @@ jobs:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           set -euo pipefail
           : "${VPS_SSH_KEY:?VPS_SSH_KEY is required}"
           : "${VPS_HOST:?VPS_HOST is required}"
           : "${VPS_PORT:?VPS_PORT is required}"
+          : "${VPS_USER:?VPS_USER is required}"
           mkdir -p ~/.ssh
           printf '%s\n' "${VPS_SSH_KEY}" > ~/.ssh/id_deploy
           chmod 600 ~/.ssh/id_deploy
@@ -112,6 +114,7 @@ jobs:
             printf 'Host vps\n'
             printf '  HostName %s\n' "${VPS_HOST}"
             printf '  Port %s\n' "${VPS_PORT}"
+            printf '  User %s\n' "${VPS_USER}"
             printf '  IdentityFile ~/.ssh/id_deploy\n'
             printf '  IdentitiesOnly yes\n'
           } > ~/.ssh/config
