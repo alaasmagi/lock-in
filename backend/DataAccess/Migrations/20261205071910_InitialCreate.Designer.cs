@@ -20,7 +20,7 @@ namespace DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasDefaultSchema("app")
+                .HasDefaultSchema("lockin")
                 .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -84,7 +84,7 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("Username");
 
-                    b.ToTable("AppUsers", "app");
+                    b.ToTable("AppUsers", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.FocusSessionEntity", b =>
@@ -134,7 +134,7 @@ namespace DataAccess.Migrations
                     b.HasIndex("UserId", "Phase", "StartedAt")
                         .IsUnique();
 
-                    b.ToTable("FocusSessions", "app");
+                    b.ToTable("FocusSessions", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.MusicSourceEntity", b =>
@@ -184,7 +184,7 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("IsActive", "SortOrder");
 
-                    b.ToTable("MusicSources", "app");
+                    b.ToTable("MusicSources", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.PlayerStateEntity", b =>
@@ -233,7 +233,7 @@ namespace DataAccess.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("PlayerStates", "app");
+                    b.ToTable("PlayerStates", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.PomodoroSettingsEntity", b =>
@@ -289,7 +289,7 @@ namespace DataAccess.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("PomodoroSettings", "app");
+                    b.ToTable("PomodoroSettings", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.ProcessedMessageEntity", b =>
@@ -311,7 +311,7 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("ProcessedAt");
 
-                    b.ToTable("processed_messages", "app");
+                    b.ToTable("processed_messages", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.TimerStateEntity", b =>
@@ -377,7 +377,7 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("Status", "EndsAt");
 
-                    b.ToTable("TimerStates", "app");
+                    b.ToTable("TimerStates", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.TodoItemEntity", b =>
@@ -435,7 +435,7 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("UserId", "IsDone", "SortOrder");
 
-                    b.ToTable("TodoItems", "app");
+                    b.ToTable("TodoItems", "lockin");
                 });
 
             modelBuilder.Entity("DTO.DataAccess.FocusSessionEntity", b =>

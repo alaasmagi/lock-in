@@ -12,11 +12,11 @@ namespace DataAccess.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
-                name: "app");
+                name: "lockin");
 
             migrationBuilder.CreateTable(
                 name: "AppUsers",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -38,7 +38,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "MusicSources",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -59,7 +59,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "PomodoroSettings",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -83,7 +83,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "processed_messages",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     message_id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -97,7 +97,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "TodoItems",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -121,7 +121,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "PlayerStates",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -141,7 +141,7 @@ namespace DataAccess.Migrations
                     table.ForeignKey(
                         name: "FK_PlayerStates_MusicSources_CurrentSourceId",
                         column: x => x.CurrentSourceId,
-                        principalSchema: "app",
+                        principalSchema: "lockin",
                         principalTable: "MusicSources",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
@@ -149,7 +149,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "FocusSessions",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -170,7 +170,7 @@ namespace DataAccess.Migrations
                     table.ForeignKey(
                         name: "FK_FocusSessions_TodoItems_TodoItemId",
                         column: x => x.TodoItemId,
-                        principalSchema: "app",
+                        principalSchema: "lockin",
                         principalTable: "TodoItems",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
@@ -178,7 +178,7 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateTable(
                 name: "TimerStates",
-                schema: "app",
+                schema: "lockin",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -203,7 +203,7 @@ namespace DataAccess.Migrations
                     table.ForeignKey(
                         name: "FK_TimerStates_TodoItems_ActiveTodoId",
                         column: x => x.ActiveTodoId,
-                        principalSchema: "app",
+                        principalSchema: "lockin",
                         principalTable: "TodoItems",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
@@ -211,83 +211,83 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_AppUsers_Email",
-                schema: "app",
+                schema: "lockin",
                 table: "AppUsers",
                 column: "Email");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AppUsers_Username",
-                schema: "app",
+                schema: "lockin",
                 table: "AppUsers",
                 column: "Username");
 
             migrationBuilder.CreateIndex(
                 name: "IX_FocusSessions_TodoItemId",
-                schema: "app",
+                schema: "lockin",
                 table: "FocusSessions",
                 column: "TodoItemId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_FocusSessions_UserId_Phase_StartedAt",
-                schema: "app",
+                schema: "lockin",
                 table: "FocusSessions",
                 columns: new[] { "UserId", "Phase", "StartedAt" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_MusicSources_IsActive_SortOrder",
-                schema: "app",
+                schema: "lockin",
                 table: "MusicSources",
                 columns: new[] { "IsActive", "SortOrder" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_PlayerStates_CurrentSourceId",
-                schema: "app",
+                schema: "lockin",
                 table: "PlayerStates",
                 column: "CurrentSourceId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PlayerStates_UserId",
-                schema: "app",
+                schema: "lockin",
                 table: "PlayerStates",
                 column: "UserId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_PomodoroSettings_UserId",
-                schema: "app",
+                schema: "lockin",
                 table: "PomodoroSettings",
                 column: "UserId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_processed_messages_processed_at",
-                schema: "app",
+                schema: "lockin",
                 table: "processed_messages",
                 column: "processed_at");
 
             migrationBuilder.CreateIndex(
                 name: "IX_TimerStates_ActiveTodoId",
-                schema: "app",
+                schema: "lockin",
                 table: "TimerStates",
                 column: "ActiveTodoId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_TimerStates_Status_EndsAt",
-                schema: "app",
+                schema: "lockin",
                 table: "TimerStates",
                 columns: new[] { "Status", "EndsAt" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_TimerStates_UserId",
-                schema: "app",
+                schema: "lockin",
                 table: "TimerStates",
                 column: "UserId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_TodoItems_UserId_IsDone_SortOrder",
-                schema: "app",
+                schema: "lockin",
                 table: "TodoItems",
                 columns: new[] { "UserId", "IsDone", "SortOrder" });
         }
@@ -297,35 +297,35 @@ namespace DataAccess.Migrations
         {
             migrationBuilder.DropTable(
                 name: "AppUsers",
-                schema: "app");
+                schema: "lockin");
 
             migrationBuilder.DropTable(
                 name: "FocusSessions",
-                schema: "app");
+                schema: "lockin");
 
             migrationBuilder.DropTable(
                 name: "PlayerStates",
-                schema: "app");
+                schema: "lockin");
 
             migrationBuilder.DropTable(
                 name: "PomodoroSettings",
-                schema: "app");
+                schema: "lockin");
 
             migrationBuilder.DropTable(
                 name: "processed_messages",
-                schema: "app");
+                schema: "lockin");
 
             migrationBuilder.DropTable(
                 name: "TimerStates",
-                schema: "app");
+                schema: "lockin");
 
             migrationBuilder.DropTable(
                 name: "MusicSources",
-                schema: "app");
+                schema: "lockin");
 
             migrationBuilder.DropTable(
                 name: "TodoItems",
-                schema: "app");
+                schema: "lockin");
         }
     }
 }
