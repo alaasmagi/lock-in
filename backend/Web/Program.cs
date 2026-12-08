@@ -39,7 +39,7 @@ app.UseAuthorization();
 // After authorization, which authenticates API calls with the bearer scheme, so the limiter can partition by sub.
 app.UseRateLimiter();
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapHub<BoardHub>(BoardHub.Path);
 app.MapGet("/", () => Results.Redirect("/admin")).AllowAnonymous();
