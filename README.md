@@ -545,6 +545,8 @@ VPS_SSH_KEY
 VPS_HOST
 VPS_PORT
 VPS_USER
+APP_PORT
+HOST_PORT
 DATABASE_CONNECTION_STRING
 REDIS_CONNECTION_STRING
 CACHE_KEY_PREFIX
@@ -563,8 +565,7 @@ KEYCLOAK_CLIENT_ID
 KEYCLOAK_CLIENT_SECRET
 ```
 
-`ASPNETCORE_ENVIRONMENT` is set to `Production` by the workflow, and `APP_PORT` / `HOST_PORT` come from the
-workflow-level `env`.
+`ASPNETCORE_ENVIRONMENT` is set to `Production` by the workflow.
 
 ## Adding a New Feature
 
