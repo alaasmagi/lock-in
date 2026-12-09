@@ -23,6 +23,8 @@ export function applyPlayback(playback: Playback): void {
 }
 
 export function stopPlayback(): void {
+  // remove() releases the native player asynchronously; pausing first silences the stream at once.
+  player?.pause()
   player?.remove()
   player = null
   playingUrl = null

@@ -38,13 +38,13 @@ describe('desiredPlayback', () => {
 })
 
 describe('applyPlayback', () => {
-  const players: { volume: number; play: jest.Mock; remove: jest.Mock }[] = []
+  const players: { volume: number; play: jest.Mock; pause: jest.Mock; remove: jest.Mock }[] = []
 
   beforeEach(() => {
     stopPlayback()
     players.length = 0
     jest.mocked(createAudioPlayer).mockReset().mockImplementation(() => {
-      const player = { volume: 1, play: jest.fn(), remove: jest.fn() }
+      const player = { volume: 1, play: jest.fn(), pause: jest.fn(), remove: jest.fn() }
       players.push(player)
       return player as never
     })
@@ -69,7 +69,9 @@ describe('applyPlayback', () => {
   it('releases the stream when stopped and starts it fresh at the live edge', () => {
     applyPlayback({ url: 'https://radio.test/a', volume: 0.5 })
     applyPlayback({ url: null, volume: 0.5 })
+    expect(players[0]!.pause).toHaveBeenCalledTimes(1)
     expect(players[0]!.remove).toHaveBeenCalledTimes(1)
+    expect(players[0]!.pause.mock.invocationCallOrder[0]).toBeLessThan(players[0]!.remove.mock.invocationCallOrder[0]!)
 
     applyPlayback({ url: 'https://radio.test/a', volume: 0.5 })
     expect(createAudioPlayer).toHaveBeenCalledTimes(2)
