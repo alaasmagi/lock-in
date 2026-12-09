@@ -22,6 +22,7 @@
         "@react-native-tvos/config-tv",
         {
           "isTV": true,
+          "androidTVRequired": true,
           "androidTVBanner": "./assets/tv-banner.png"
         }
       ],
@@ -34,6 +35,12 @@
           "backgroundColor": "#0D0E11"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6e413a83-e1ab-49ff-9bc3-3ea6b079a83d"
+      }
+    },
+    "owner": "aleksander.laasmagi"
   }
 }
