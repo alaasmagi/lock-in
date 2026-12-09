@@ -52,6 +52,17 @@ describe('LinkScreen', () => {
     expect(screen.getByText('OR ENTER THIS CODE')).toBeOnTheScreen()
   })
 
+  it('shows skeletons in the QR tile and code boxes until the first code arrives', async () => {
+    const link = controlLink()
+    await render(<LinkScreen onLinked={jest.fn()} />)
+
+    // The QR tile and the eight code boxes.
+    expect(screen.getAllByTestId('skeleton')).toHaveLength(9)
+
+    await act(() => link.showCode(code('WDJB-MJHT')))
+    expect(screen.queryByTestId('skeleton')).toBeNull()
+  })
+
   it('shows the code in boxes with the time left, counting down', async () => {
     const link = controlLink()
     await render(<LinkScreen onLinked={jest.fn()} />)

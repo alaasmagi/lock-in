@@ -6,6 +6,7 @@ import { saveTokens } from '../auth/session'
 import { Canvas } from '../components/Canvas'
 import { Glows } from '../components/Glows'
 import { Icon } from '../components/Icon'
+import { Skeleton, SkeletonLine } from '../components/Skeleton'
 import { TopBar } from '../components/TopBar'
 import { config } from '../config'
 import { useNow } from '../hooks/useNow'
@@ -16,7 +17,7 @@ import { tvLayout, tvText } from '../theme/tvScale'
 import { codeGroups, linkStatus } from '../utils/linkText'
 
 const RETRY_MS = 10_000
-// Empty boxes until Keycloak returns the first code (XXXX-XXXX).
+// Boxes with Skeletons until Keycloak returns the first code (XXXX-XXXX).
 const EMPTY_GROUPS = [Array<string>(4).fill(''), Array<string>(4).fill('')]
 
 const STEPS = [
@@ -102,12 +103,15 @@ export function LinkScreen({ onLinked }: { onLinked: () => void }) {
         ))}
       </View>
       <View style={styles.card}>
-        <View style={styles.qr}>
-          {code && (
+        {/* Decision f: Skeletons in the QR tile and the code boxes until Keycloak returns the first code. */}
+        {code ? (
+          <View style={styles.qr}>
             <QRCode value={code.value.verificationUriComplete} size={tvLayout.qr.code} color={color.bgSunken}
               backgroundColor={palette.neutral0} />
-          )}
-        </View>
+          </View>
+        ) : (
+          <Skeleton width={qr.box} height={qr.box} radius={qr.radius} />
+        )}
         <Text style={styles.codeEyebrow}>OR ENTER THIS CODE</Text>
         <View style={styles.code} testID="user-code">
           {groups.map((group, groupIndex) => (
@@ -116,7 +120,7 @@ export function LinkScreen({ onLinked }: { onLinked: () => void }) {
               <View style={styles.codeGroup}>
                 {group.map((char, index) => (
                   <View key={index} style={styles.codeBox}>
-                    <Text style={styles.codeChar}>{char}</Text>
+                    {code ? <Text style={styles.codeChar}>{char}</Text> : <SkeletonLine text={styles.codeChar} width={tvLayout.skeleton.codeChar} />}
                   </View>
                 ))}
               </View>
