@@ -48,7 +48,6 @@ export const tvLayout = {
   pagePaddingX: 96,
   pagePaddingTop: 64,
   markSize: 56,
-  markIcon: 31,
   ring: { box: 760, diameter: 680, stroke: 20, glowStroke: 44, knobRadius: 15, knobStroke: 6, top: 200, left: 140 },
   panel: { left: 1064, width: 760, gap: 28 },
   sessionBar: { width: 64, height: 10 },
