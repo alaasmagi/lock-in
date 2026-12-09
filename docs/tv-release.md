@@ -28,6 +28,8 @@ Manual steps to build the TV app with EAS Build and install it on the Google TV 
 
 1. Play Console → *Create app*: name **LockIn**, default language English, *App*, *Free*; accept the declarations.
 2. *Test and release* → *Advanced settings* → *Form factors* → add **Android TV** and opt in. The TV release needs the TV banner (320×180) and TV screenshots (1920×1080). The app icon (512×512), feature graphic (1024×500) and TV banner (1280×720) exported from Figma (*Brand · Icons*, *Brand · Google Play*) are in `tv/assets/store/`; the 320×180 banner is `tv/assets/tv-banner.png`.
+   The store listing texts (title, short and full description, release notes) are in `tv/store/listings/<locale>/` for `en-US`, `et` and `fi-FI`, in the fastlane folder layout: add the languages under *Grow users* → *Store presence* → *Main store listing* → *Manage translations* and paste each file into its field.
+   The screenshots (1920×1080, 16:9) are in `tv/assets/store/screenshots/`, exported from the Figma frames `TV / 01`, `03`, `04` and `05`. Play requires phone screenshots even for a TV-only app; upload the same files under *Phone screenshots* and *Android TV screenshots*.
 3. *App content*: fill in what Play Console lists as required (privacy policy, app access — sign-in is needed, so explain the TV linking —, ads, content rating, target audience, data safety). Play Console blocks the rollout until the required items are done.
 4. *Testing* → *Internal testing* → *Testers*: create an email list with your Google account (the one signed in on the Google TV Streamer) and save.
 
