@@ -3,7 +3,7 @@ using Domain;
 
 namespace Contracts.DataAccess;
 
-public interface ITodoItemRepository : IBaseRepository<TodoItem>
+public interface ITodoItemRepository : IBaseRepository<TodoItem>, IBaseRepositoryUserData
 {
     Task<IReadOnlyList<TodoItem>> GetOpenAsync(Guid userId);
 

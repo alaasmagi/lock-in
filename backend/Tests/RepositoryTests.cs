@@ -1,3 +1,4 @@
+using Application;
 using Base.DTO;
 using DataAccess;
 using DataAccess.Context;
@@ -122,6 +123,39 @@ public class RepositoryTests
         _context.ChangeTracker.Clear();
 
         Assert.That((await _players.GetByIdAsync(player.Id, _userId)).Value!.CurrentSourceId, Is.Null);
+    }
+
+    [Test]
+    public async Task RemoveFromIdentity_RemovesTheUsersDataAndKeepsOtherUsersData()
+    {
+        var appUsers = new AppUserRepository(_context, new AppUserEntityMapper());
+        var service = new AppUserService(
+            appUsers, new ProcessedMessageRepository(_context), _todos, _settings, _timers, _players, _sessions, _uow);
+        var otherUserId = Guid.NewGuid();
+        await appUsers.CreateAsync(AppUser.FromIdentity(_userId, "user@example.com", "user", "Full Name", null, null));
+        var todo = (await _todos.CreateAsync(new TodoItem { Title = "Task" }, _userId)).Value!;
+        await _timers.CreateAsync(new TimerState { ActiveTodoId = todo.Id }, _userId);
+        await _sessions.CreateAsync(CreateSession(todo.Id), _userId);
+        await _settings.CreateAsync(new PomodoroSettings(), _userId);
+        await _players.CreateAsync(new PlayerState(), _userId);
+        await _todos.CreateAsync(new TodoItem { Title = "Other" }, otherUserId);
+        await _uow.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+
+        var result = await service.RemoveFromIdentityAsync(Guid.NewGuid(), _userId);
+        _context.ChangeTracker.Clear();
+
+        await Assert.MultipleAsync(async () =>
+        {
+            Assert.That(result.Successful, Is.True);
+            Assert.That((await appUsers.ExistsAsync(_userId)).Value, Is.False);
+            Assert.That((await _todos.GetCountAsync(_userId)).Value, Is.Zero);
+            Assert.That((await _timers.GetCountAsync(_userId)).Value, Is.Zero);
+            Assert.That((await _sessions.GetCountAsync(_userId)).Value, Is.Zero);
+            Assert.That((await _settings.GetCountAsync(_userId)).Value, Is.Zero);
+            Assert.That((await _players.GetCountAsync(_userId)).Value, Is.Zero);
+            Assert.That((await _todos.GetCountAsync(otherUserId)).Value, Is.EqualTo(1));
+        });
     }
 
     [Test]

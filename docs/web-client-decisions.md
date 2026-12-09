@@ -28,6 +28,9 @@ Where the Figma designs (section *LockIn*), `docs/spec.md` and the backend in `/
 | t | Mobile 09 "TV linked" | Keycloak's device verification shows its own success page and never returns to the client | Skipped. `/link` only takes the code and sends the user to Keycloak; Keycloak's page confirms the link |
 | u | Mobile: offline, toasts and command errors | No mobile frames | The desktop pieces: the same Alert at the top of the tab, the hero Offline badge and "running locally", disabled controls; toasts above the tab bar, 16 px from the edges |
 | v | Mobile 03: editing a task | The frame shows no edit state | As on desktop (decision n): tapping the title starts the inline edit |
+| w | Mobile 10 Privacy: the *On this page* box | Only the closed state is designed | Tapping it opens the same links as the Desktop 09 list below the box, with chevron-up; picking a link scrolls to the section and closes the box |
+| x | Desktop 09 / Mobile 10 Privacy top bar when signed in | The frames show the signed-out state | *Sign in* is hidden when signed in: desktop shows only *Open board*, mobile only the logo |
+| y | Desktop 09 Privacy: the active *On this page* link | The frame shows the first link active | The active link follows the section at the top of the viewport while scrolling |
 
 ## Other decisions
 

@@ -3,6 +3,6 @@ using Domain;
 
 namespace Contracts.DataAccess;
 
-public interface IPomodoroSettingsRepository : IBaseRepository<PomodoroSettings>
+public interface IPomodoroSettingsRepository : IBaseRepository<PomodoroSettings>, IBaseRepositoryUserData
 {
 }

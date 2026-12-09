@@ -9,6 +9,7 @@ vi.mock('../views/BoardView.vue', () => ({ default: { template: '<p>board</p>' }
 vi.mock('../views/SettingsView.vue', () => ({ default: { template: '<p>settings</p>' } }))
 vi.mock('../views/SignInView.vue', () => ({ default: { template: '<p>sign in</p>' } }))
 vi.mock('../views/LinkView.vue', () => ({ default: { template: '<p>link</p>' } }))
+vi.mock('../views/PrivacyView.vue', () => ({ default: { template: '<p>privacy</p>' } }))
 
 function testRouter() {
   const router = createRouter({ history: createMemoryHistory(), routes })
@@ -46,6 +47,14 @@ describe('router', () => {
 
     expect(router.currentRoute.value.name).toBe('sign-in')
     expect(router.currentRoute.value.query.redirect).toBe('/link?code=WDJB-MJHT')
+  })
+
+  it('shows the privacy policy without signing in', async () => {
+    const router = testRouter()
+
+    await router.push('/privacy')
+
+    expect(router.currentRoute.value.name).toBe('privacy')
   })
 
   it('sends unknown paths to the board', async () => {
