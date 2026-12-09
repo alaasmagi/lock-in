@@ -12,7 +12,7 @@
       "package": "dev.alaasmagi.lockin",
       "adaptiveIcon": {
         "backgroundColor": "#0B0D10",
-        "foregroundImage": "./assets/android-icon-foreground.png",
+        "foregroundImage": "./assets/android-icon-launcher.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,

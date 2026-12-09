@@ -40,3 +40,4 @@ Where the Figma designs (section *LockIn*, frames `TV / 01` and `TV / 03–07`),
 | T10 | App in the background (Home on the remote) | The music stops on the TV only; the player state on the server stays as it is. Coming back reloads `GET /api/v1/state` and plays again if `isPlaying` is still true |
 | T11 | Play after a pause | The stream is released on pause and opened fresh on play, so a live radio stream starts at the live edge instead of an old buffer |
 | T12 | Keep-awake | The whole app (link screen and board) keeps the screen awake while it is open |
+| T13 | Launcher icon | Brand · Icons gives the adaptive icon a plain `#0B0D10` background; the launcher uses the Google Play icon instead (teal and violet glow): `assets/android-icon-launcher.png` is `assets/icon.png` scaled to 75 % and centred, so the launcher mask shows only the icon |
