@@ -181,12 +181,15 @@ describe('BoardScreen', () => {
     expect(getBoard().loaded).toBe(false)
   })
 
-  it('sends remote keys to the key mapping', async () => {
+  it('sends remote keys to the key mapping once, on key up', async () => {
     await renderBoard()
     const handler = useTVEventHandler.mock.calls.at(-1)![0]
 
-    handler({ eventType: 'select' } as never)
+    handler({ eventType: 'select', eventKeyAction: 0 } as never)
+    expect(handleRemoteKey).not.toHaveBeenCalled()
 
+    handler({ eventType: 'select', eventKeyAction: 1 } as never)
+    expect(handleRemoteKey).toHaveBeenCalledTimes(1)
     expect(handleRemoteKey).toHaveBeenCalledWith('select')
   })
 

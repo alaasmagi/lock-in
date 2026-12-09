@@ -38,6 +38,8 @@ import { tvLayout, tvText } from '../theme/tvScale'
 import { timerView } from '../utils/timerView'
 
 /** Ring, label and bar colours per tone: focus accent, break success, paused muted with a warning label. */
+const KEY_UP = 1
+
 const TONE_COLORS = {
   focus: { ring: color.accentSolid, label: color.accentSolid, glow: color.accentSolid },
   break: { ring: color.statusSuccessSolid, label: color.statusSuccessSolid, glow: color.statusSuccessSolid },
@@ -53,7 +55,13 @@ function glowsFor(timer: TimerDto | null): Glow[] {
   ]
 }
 
-function Readout({ timer, board, now }: { timer: TimerDto; board: Board; now: number }) {
+// The ticking clock and readout render on their own, so the rest of the board does not re-render every 250 ms.
+function Clock() {
+  return <Text style={styles.clock}>{formatTime(useNow())}</Text>
+}
+
+function Readout({ timer, board }: { timer: TimerDto; board: Board }) {
+  const now = useNow()
   const colors = TONE_COLORS[tone(timer)]
   const view = timerView(timer, now + board.offsetMs)
   const prompt = startPrompt(timer)
@@ -109,7 +117,6 @@ function SessionPanel({ timer, board }: { timer: TimerDto; board: Board }) {
 
 export function BoardScreen() {
   const board = useBoard()
-  const now = useNow()
   const timer = board.loaded ? board.timer : null
 
   useEffect(() => {
@@ -124,7 +131,11 @@ export function BoardScreen() {
   const appActive = useAppActive(() => void loadBoard().catch(reportError))
   useAudioSync(board, appActive)
 
-  useTVEventHandler((event) => void handleRemoteKey(event.eventType))
+  // Android sends every press twice, on key down (0) and key up (1); acting on key up runs it once.
+  // The typings declare eventKeyAction as a string, but Android sends a number.
+  useTVEventHandler((event) => {
+    if (Number(event.eventKeyAction) === KEY_UP) void handleRemoteKey(event.eventType)
+  })
 
   return (
     <Canvas>
@@ -132,11 +143,11 @@ export function BoardScreen() {
       <TopBar>
         {board.connection === 'reconnecting' && <Chip label="Connection lost · reconnecting" tone="warning" icon="wifi-off" />}
         {timer?.status === 'Paused' && <Chip label="Paused" tone="warning" />}
-        <Text style={styles.clock}>{formatTime(now)}</Text>
+        <Clock />
       </TopBar>
       {timer && (
         <>
-          <Readout timer={timer} board={board} now={now} />
+          <Readout timer={timer} board={board} />
           <View style={styles.panelArea}>
             <SessionPanel timer={timer} board={board} />
           </View>
