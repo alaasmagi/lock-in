@@ -11,6 +11,11 @@ namespace Application;
 public class AppUserService(
     IAppUserRepository appUserRepository,
     IProcessedMessageRepository processedMessageRepository,
+    ITodoItemRepository todoItemRepository,
+    IPomodoroSettingsRepository pomodoroSettingsRepository,
+    ITimerStateRepository timerStateRepository,
+    IPlayerStateRepository playerStateRepository,
+    IFocusSessionRepository focusSessionRepository,
     IBaseUow uow)
     : BaseService<AppUser, IAppUserRepository>(uow, appUserRepository), IAppUserService
 {
@@ -50,6 +55,18 @@ public class AppUserService(
         if (await processedMessageRepository.ExistsAsync(messageId))
         {
             return MethodResponse<bool>.Success(false);
+        }
+
+        // The user's data is removed even when the AppUser projection is already missing.
+        IBaseRepositoryUserData[] userDataRepositories =
+            [todoItemRepository, pomodoroSettingsRepository, timerStateRepository, playerStateRepository, focusSessionRepository];
+        foreach (var repository in userDataRepositories)
+        {
+            var removedData = await repository.RemoveAllByUserAsync(id);
+            if (!removedData.Successful)
+            {
+                return MethodResponse<bool>.Failure(removedData.Error!);
+            }
         }
 
         var existing = await ServiceRepository.GetByIdAsync(id);

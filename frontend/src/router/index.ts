@@ -4,6 +4,8 @@ import { useAuthStore } from '../stores/auth'
 
 export const routes = [
   { path: '/sign-in', name: 'sign-in', component: () => import('../views/SignInView.vue') },
+  // Public: the privacy policy URL for Google Play.
+  { path: '/privacy', name: 'privacy', component: () => import('../views/PrivacyView.vue') },
   {
     path: '/',
     component: AppShell,

@@ -304,6 +304,8 @@ The Vue web client contains the desktop view, the mobile view and `/link`; the T
 
 **Link a TV (`/link`)** — code entry (prefilled from the QR code), redirects to Keycloak device verification.
 
+**Privacy policy (`/privacy`)** — public page, no sign-in needed; the privacy policy URL for Google Play.
+
 **Admin UI (MVC, `/admin`)** — music source list, create/edit form with a 5 s stream test, delete confirmation by name, access denied page.
 
 ## 8. Non-functional requirements

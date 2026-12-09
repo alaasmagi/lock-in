@@ -12,6 +12,8 @@ public class AppUserServiceTests
     private FakeAppUserRepository _repository = default!;
     private FakeProcessedMessageRepository _processedMessages = default!;
     private FakeUow _uow = default!;
+    private FakeTodoItemRepository _todos = default!;
+    private FakeFocusSessionRepository _sessions = default!;
     private AppUserService _service = default!;
 
     [SetUp]
@@ -20,7 +22,17 @@ public class AppUserServiceTests
         _repository = new FakeAppUserRepository();
         _processedMessages = new FakeProcessedMessageRepository();
         _uow = new FakeUow();
-        _service = new AppUserService(_repository, _processedMessages, _uow);
+        _todos = new FakeTodoItemRepository();
+        _sessions = new FakeFocusSessionRepository();
+        _service = new AppUserService(
+            _repository,
+            _processedMessages,
+            _todos,
+            new FakePomodoroSettingsRepository(),
+            new FakeTimerStateRepository(),
+            new FakePlayerStateRepository(),
+            _sessions,
+            _uow);
     }
 
     [Test]
@@ -129,6 +141,20 @@ public class AppUserServiceTests
     }
 
     [Test]
+    public async Task RemoveFromIdentityAsync_MissingUser_StillRemovesTheUsersData()
+    {
+        var id = Guid.NewGuid();
+
+        await _service.RemoveFromIdentityAsync(Guid.NewGuid(), id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_todos.RemovedForUser, Is.EqualTo(id));
+            Assert.That(_sessions.RemovedForUser, Is.EqualTo(id));
+        });
+    }
+
+    [Test]
     public async Task RemoveFromIdentityAsync_ExistingUser_RemovesWithCurrentConcurrencyTokenAndSaves()
     {
         var id = Guid.NewGuid();
@@ -161,6 +187,7 @@ public class AppUserServiceTests
             Assert.That(result.Successful, Is.True);
             Assert.That(result.Value, Is.False);
             Assert.That(_repository.RemovedId, Is.Null);
+            Assert.That(_todos.RemovedForUser, Is.Null);
             Assert.That(_uow.SaveCalls, Is.Zero);
         });
     }
@@ -254,4 +281,56 @@ public class AppUserServiceTests
 
         public Task<IMethodResponse<bool>> ExistsAsync(Guid id, Guid actor = default) => throw new NotSupportedException();
     }
+
+    // Only RemoveAllByUserAsync is used by AppUserService; the other members are not needed here.
+    private class FakeUserDataRepository<TEntity> : IBaseRepository<TEntity>, IBaseRepositoryUserData
+        where TEntity : class
+    {
+        public Guid? RemovedForUser { get; private set; }
+
+        public Task<IMethodResponse<int>> RemoveAllByUserAsync(Guid userId)
+        {
+            RemovedForUser = userId;
+            return Task.FromResult<IMethodResponse<int>>(MethodResponse<int>.Success(0));
+        }
+
+        public Task<IMethodResponse<IEnumerable<TEntity>>> GetAllAsync(Guid actor = default) => throw new NotSupportedException();
+
+        public Task<IMethodResponse<IEnumerable<TEntity>>> GetAllByPageAsync(int pageNr, int pageSize, Guid actor = default) => throw new NotSupportedException();
+
+        public Task<IMethodResponse<int>> GetCountAsync(Guid actor = default) => throw new NotSupportedException();
+
+        public Task<IMethodResponse<bool>> ExistsAsync(Guid id, Guid actor = default) => throw new NotSupportedException();
+
+        public Task<IMethodResponse<TEntity>> GetByIdAsync(Guid id, Guid actor = default) => throw new NotSupportedException();
+
+        public Task<IMethodResponse<TEntity>> CreateAsync(TEntity entity, Guid actor = default) => throw new NotSupportedException();
+
+        public Task<IMethodResponse<TEntity>> UpdateAsync(Guid id, TEntity entity, string? expectedConcurrencyToken = null, Guid actor = default) => throw new NotSupportedException();
+
+        public Task<IMethodResponse<bool>> RemoveAsync(Guid id, string? expectedConcurrencyToken = null, Guid actor = default) => throw new NotSupportedException();
+    }
+
+    private class FakeTodoItemRepository : FakeUserDataRepository<TodoItem>, ITodoItemRepository
+    {
+        public Task<IReadOnlyList<TodoItem>> GetOpenAsync(Guid userId) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<TodoItem>> GetDoneAsync(Guid userId, int count) => throw new NotSupportedException();
+
+        public Task<int> GetNextSortOrderAsync(Guid userId) => throw new NotSupportedException();
+    }
+
+    private class FakePomodoroSettingsRepository : FakeUserDataRepository<PomodoroSettings>, IPomodoroSettingsRepository;
+
+    private class FakeTimerStateRepository : FakeUserDataRepository<TimerState>, ITimerStateRepository
+    {
+        public Task<IReadOnlyList<TimerState>> GetExpiredAsync(DateTimeOffset now, int count) => throw new NotSupportedException();
+    }
+
+    private class FakePlayerStateRepository : FakeUserDataRepository<PlayerState>, IPlayerStateRepository
+    {
+        public Task<IReadOnlyList<PlayerState>> GetBySourceAsync(Guid sourceId) => throw new NotSupportedException();
+    }
+
+    private class FakeFocusSessionRepository : FakeUserDataRepository<FocusSession>, IFocusSessionRepository;
 }

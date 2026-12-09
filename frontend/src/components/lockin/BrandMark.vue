@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// compact: the mobile top bar's 14 px wordmark.
-withDefaults(defineProps<{ size?: 'sm' | 'md'; compact?: boolean }>(), { size: 'sm' })
+// compact: the mobile top bar's 14 px wordmark. lg: the full LockIn / Logo (Privacy top bar).
+withDefaults(defineProps<{ size?: 'sm' | 'md' | 'lg'; compact?: boolean }>(), { size: 'sm' })
 </script>
 
 <template>
@@ -18,4 +18,9 @@ withDefaults(defineProps<{ size?: 'sm' | 'md'; compact?: boolean }>(), { size: '
 .brand--md .brand__mark { width: 32px; height: 32px; }
 .brand__wordmark { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.005em; }
 .brand--compact .brand__wordmark { font-size: 14px; line-height: 20px; letter-spacing: 0; }
+/* LockIn / Logo scaled to its height: symbol 100, wordmark 78, gap 14. 34 px on desktop, 30 px below 1280 px. */
+.brand--lg { --brand-logo: 34px; gap: calc(var(--brand-logo) * 0.14); }
+.brand--lg .brand__mark { width: var(--brand-logo); height: var(--brand-logo); }
+.brand--lg .brand__wordmark { font-size: calc(var(--brand-logo) * 0.78); line-height: var(--brand-logo); letter-spacing: -0.02em; }
+@media (max-width: 1279px) { .brand--lg { --brand-logo: 30px; } }
 </style>

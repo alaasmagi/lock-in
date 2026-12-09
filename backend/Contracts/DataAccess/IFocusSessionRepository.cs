@@ -3,6 +3,6 @@ using Domain;
 
 namespace Contracts.DataAccess;
 
-public interface IFocusSessionRepository : IBaseRepository<FocusSession>
+public interface IFocusSessionRepository : IBaseRepository<FocusSession>, IBaseRepositoryUserData
 {
 }
