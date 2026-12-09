@@ -6,7 +6,7 @@
 @keyframes ds-spin { to { transform: rotate(360deg); } }
 .ds-spin { animation: ds-spin 0.9s linear infinite; }
 :where(.ds-button, .ds-icon-button, .ds-segmented__item, .ds-tab, .ds-nav-item, .ds-menu-item, .ds-select__trigger, .ds-tag__remove, .ds-card--interactive, .ds-toast__close, .ds-map-marker):focus-visible {
-  outline: var(--border-thick) solid var(--color-focus-ring); outline-offset: 2px;
+  outline: var(--border-thick) solid var(--color-focus-ring); outline-offset: 0;
 }
 
 /* ---------- Button ---------- */
@@ -49,7 +49,7 @@
 .ds-field__helper { font-size: 12px; line-height: 16px; color: var(--color-text-muted); }
 .ds-field__control {
   position: relative; display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3);
-  background: var(--color-bg-sunken); border: var(--border-thin) solid var(--color-border-default); border-radius: var(--radius-md);
+  background: var(--color-bg-sunken); border: var(--border-thin) solid var(--color-border-control); border-radius: var(--radius-md);
   transition: border-color var(--motion-duration-fast) var(--motion-easing-standard), background-color var(--motion-duration-fast) var(--motion-easing-standard);
 }
 .ds-field__control--multiline { align-items: stretch; padding: var(--space-3); }
@@ -100,7 +100,7 @@ textarea.ds-field__input { height: auto; resize: vertical; font-family: var(--fo
 .ds-choice__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ds-choice__box {
   display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex-shrink: 0;
-  background: var(--color-bg-surface); border: var(--border-thick) solid var(--color-border-strong); color: var(--color-text-on-accent);
+  background: var(--color-bg-surface); border: var(--border-thick) solid var(--color-border-control); color: var(--color-text-on-accent);
 }
 .ds-checkbox .ds-choice__box { border-radius: var(--radius-xs); }
 .ds-checkbox .ds-choice__input:checked + .ds-choice__box { background: var(--color-accent-solid); border-color: var(--color-accent-solid); }
@@ -112,7 +112,7 @@ textarea.ds-field__input { height: auto; resize: vertical; font-family: var(--fo
 .ds-choice__input:focus-visible + .ds-choice__box, .ds-choice__input:focus-visible + .ds-switch__track { outline: var(--border-thick) solid var(--color-focus-ring); outline-offset: 2px; }
 .ds-choice__input:disabled + .ds-choice__box { opacity: 0.5; }
 .ds-switch { gap: var(--space-2-5); }
-.ds-switch__track { position: relative; width: 40px; height: 24px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--color-border-strong); transition: background-color var(--motion-duration-normal) var(--motion-easing-standard); }
+.ds-switch__track { position: relative; width: 40px; height: 24px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--color-border-control); transition: background-color var(--motion-duration-normal) var(--motion-easing-standard); }
 .ds-switch__thumb {
   position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: var(--radius-full);
   background: var(--color-bg-surface); box-shadow: var(--shadow-sm);
@@ -223,24 +223,61 @@ button.ds-tag { cursor: pointer; font-family: var(--font-sans); }
 .ds-qr--success .ds-qr__label { color: var(--color-status-success-text); }
 .ds-qr--error .ds-qr__frame { border-color: var(--color-status-danger-solid); }
 .ds-qr--error .ds-qr__label { color: var(--color-status-danger-text); }
-/* The camera view is always dark, so it uses fixed dark-theme values in both themes. */
 .ds-scanner { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-.ds-scanner__view { box-sizing: border-box; flex-shrink: 0; position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--neutral-1000); --corner: var(--accent-400); }
+.ds-scanner__view { box-sizing: border-box; flex-shrink: 0; position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--color-bg-sunken); --corner: var(--color-accent-solid); }
 .ds-scanner__view > video, .ds-scanner__view > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ds-scanner__placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--neutral-600); }
+.ds-scanner__placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-disabled); }
 .ds-scanner__corner { position: absolute; width: 32px; height: 32px; border: 4px solid var(--corner); }
 .ds-scanner__corner--tl { top: 16px; left: 16px; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
 .ds-scanner__corner--tr { top: 16px; right: 16px; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
 .ds-scanner__corner--br { bottom: 16px; right: 16px; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
 .ds-scanner__corner--bl { bottom: 16px; left: 16px; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
 .ds-scanner__overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-.ds-scanner--success .ds-scanner__view { --corner: var(--success-400); }
-.ds-scanner--error .ds-scanner__view { --corner: var(--danger-400); }
-.ds-scanner--success .ds-scanner__overlay { background: color-mix(in srgb, var(--success-950) 94%, transparent); color: var(--success-300); }
-.ds-scanner--error .ds-scanner__overlay { background: color-mix(in srgb, var(--danger-950) 94%, transparent); color: var(--danger-300); }
+.ds-scanner--success .ds-scanner__view { --corner: var(--color-status-success-solid); }
+.ds-scanner--error .ds-scanner__view { --corner: var(--color-status-danger-solid); }
+.ds-scanner--success .ds-scanner__overlay { background: color-mix(in srgb, var(--color-status-success-subtle) 94%, transparent); color: var(--color-status-success-text); }
+.ds-scanner--error .ds-scanner__overlay { background: color-mix(in srgb, var(--color-status-danger-subtle) 94%, transparent); color: var(--color-status-danger-text); }
 .ds-scanner__message { max-width: 100%; overflow-wrap: anywhere; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-secondary); text-align: center; }
 .ds-scanner--success .ds-scanner__message { color: var(--color-status-success-text); }
 .ds-scanner--error .ds-scanner__message { color: var(--color-status-danger-text); }
+
+/* ---------- Skeleton ---------- */
+/* Shimmer: a highlight band slides across (transform only); static under reduced motion. */
+@keyframes ds-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.ds-skeleton { position: relative; display: block; flex-shrink: 0; max-width: 100%; overflow: hidden; background: var(--color-skeleton-base); border-radius: var(--radius-full); }
+.ds-skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--color-skeleton-highlight), transparent); transform: translateX(-100%); animation: ds-shimmer 1.5s var(--motion-easing-standard) infinite; }
+@media (prefers-reduced-motion: reduce) { .ds-skeleton::after { display: none; } }
+.ds-skeleton--line { width: 100%; height: 12px; }
+.ds-skeleton--heading { width: 200px; height: 20px; }
+.ds-skeleton--circle { width: 40px; height: 40px; }
+.ds-skeleton--block { width: 100%; height: 120px; border-radius: var(--radius-md); }
+.ds-skeleton--button { width: 120px; height: 44px; border-radius: var(--radius-md); }
+.ds-skeleton--badge { width: 64px; height: 20px; }
+.ds-skeleton-text { display: flex; flex-direction: column; gap: var(--space-3); max-width: 100%; }
+.ds-skeleton-text--small { gap: var(--space-2-5); }
+.ds-skeleton-text--small .ds-skeleton { height: 10px; }
+
+/* Skeleton patterns — same padding, gaps and row heights as the real components. */
+.ds-skeleton-pattern { display: flex; flex-direction: column; min-width: 0; }
+.ds-skeleton-pattern--card, .ds-skeleton-pattern--stat, .ds-skeleton-pattern--list-item, .ds-skeleton-pattern--table, .ds-skeleton-pattern--restaurant-card {
+  background: var(--color-bg-surface); border: var(--border-thin) solid var(--color-border-subtle); border-radius: var(--radius-lg);
+}
+.ds-skeleton-pattern--card { gap: var(--space-4); padding: var(--space-6); }
+.ds-skeleton-pattern--stat { gap: var(--space-2); padding: var(--space-5); }
+.ds-skeleton-pattern--list-item { flex-direction: row; align-items: center; gap: var(--space-3); padding: var(--space-4); }
+.ds-skeleton-pattern--table { overflow: hidden; }
+.ds-skeleton-pattern--restaurant-card { gap: var(--space-4); padding: var(--space-6); }
+.ds-skeleton-pattern--page-header { gap: var(--space-3); }
+.ds-skeleton-pattern__row { display: flex; gap: var(--space-2); }
+.ds-skeleton-pattern__row--tools { gap: var(--space-3); }
+.ds-skeleton-pattern__text { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-width: 0; }
+.ds-skeleton-pattern__tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 140px) minmax(0, 140px) minmax(0, 100px); align-items: center; gap: var(--space-4); padding: var(--space-4); border-top: var(--border-thin) solid var(--color-border-subtle); }
+.ds-skeleton-pattern__tr > :last-child { justify-self: end; }
+.ds-skeleton-pattern__tr--head { padding: var(--space-3) var(--space-4); border-top: 0; background: var(--color-bg-sunken); }
+/* Figma draws the head row 100px tall. */
+.ds-skeleton-pattern__head { display: flex; align-items: center; gap: var(--space-3); min-height: 100px; }
+.ds-skeleton-pattern__push { margin-left: auto; }
+.ds-skeleton-pattern__offer { display: flex; justify-content: space-between; gap: var(--space-3); }
 
 /* ---------- Map (Food App) ---------- */
 .ds-map { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 3 / 2; background: var(--color-bg-sunken); border: var(--border-thin) solid var(--color-border-subtle); border-radius: var(--radius-lg); }
@@ -282,7 +319,7 @@ button.ds-map-marker { cursor: pointer; }
 .ds-map-marker--offers { --marker-bg: var(--color-accent-solid); --marker-fg: var(--color-text-on-accent); --marker-tail: var(--color-accent-solid); }
 .ds-map-marker--offers .ds-map-marker__pill { padding-left: var(--space-2); }
 .ds-map-marker--offers.ds-map-marker--selected { --marker-bg: var(--color-accent-solid-hover); --marker-tail: var(--color-accent-solid-hover); }
-.ds-map-marker--offers.ds-map-marker--selected .ds-map-marker__pill { box-shadow: inset 0 0 0 var(--border-thick) var(--color-bg-surface), var(--shadow-md); }
+.ds-map-marker--offers.ds-map-marker--selected .ds-map-marker__pill { box-shadow: 0 0 0 var(--border-thick) var(--color-bg-surface), var(--shadow-md); }
 .ds-map-marker--plain { --marker-bg: var(--color-bg-raised); --marker-fg: var(--color-text-secondary); --marker-tail: var(--color-border-strong); }
 .ds-map-marker--plain .ds-map-marker__pill { border: var(--border-thin) solid var(--color-border-default); }
 .ds-map-marker--plain.ds-map-marker--selected { --marker-fg: var(--color-text-primary); --marker-tail: var(--color-accent-solid); }

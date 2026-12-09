@@ -18,7 +18,7 @@ Where the Figma designs (section *LockIn*), `docs/spec.md` and the backend in `/
 | j | Mobile 02 / Desktop 03: "Session 2 of 4", "2 of 4" | — (no conflict) | Derived from `cycleFocusCount` and `longBreakEvery` in `TimerDto`, not from today's sessions |
 | k | Desktop 02–07: now-playing card when no source is selected | No frame shows `currentSourceId = null` | The Desktop 02 card with the title "No station", the subtitle "Pick a station below" and play/pause disabled |
 | l | Board: a command fails (other than a stale token) | No frame shows an error | A design-system danger Toast "Could not save the change" with the server's message, also reported to GlitchTip. A stale token (412/428) only reloads the state |
-| m | Board: before the first state load | No loading frame | Only the page header is shown until `GET /api/v1/state` has loaded |
+| m | Board and Settings: before the first state load | No loading frame | Design-system Skeletons in the cards' geometry until `GET /api/v1/state` has loaded (board cards and the open-task line; the Pomodoro fields in Settings). Static titles stay as text |
 | n | Todo row: how the *Editing* state starts | The frame shows the state, not the trigger | Clicking the task title starts the edit; the checkbox stays a separate control |
 | o | Desktop 07 Offline: controls look enabled | The alert says "Changes are disabled until the connection is back" | Timer, task and music controls are disabled (design-system disabled style) while reconnecting |
 | p | Desktop 08: invalid phase length | No error frame | The design-system Input error state with "Enter a whole number from {min} to {max}." (backend ranges) |

@@ -27,12 +27,11 @@
   --space-16: 64px;
   --space-20: 80px;
   --space-24: 96px;
-  --motion-duration-fast: 120ms;
-  --motion-duration-normal: 180ms;
-  --motion-duration-slow: 280ms;
+  --motion-duration-instant: 100ms;
+  --motion-duration-fast: 150ms;
+  --motion-duration-normal: 200ms;
+  --motion-duration-slow: 300ms;
   --motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
-  --shadow-sm: 0px 1px 2px 0px rgb(8 10 15 / 0.06), 0px 1px 3px 0px rgb(8 10 15 / 0.08);
-  --shadow-md: 0px 2px 4px -1px rgb(8 10 15 / 0.06), 0px 6px 16px -4px rgb(8 10 15 / 0.12);
-  --shadow-lg: 0px 4px 8px -2px rgb(8 10 15 / 0.06), 0px 16px 40px -8px rgb(8 10 15 / 0.18);
+  --motion-easing-in: cubic-bezier(0.4, 0, 1, 1);
 }

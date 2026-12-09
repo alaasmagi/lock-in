@@ -25,6 +25,7 @@ import { Icon } from '../components/Icon'
 import { KeyHints } from '../components/KeyHints'
 import { NowPlaying } from '../components/NowPlaying'
 import { RingTimer } from '../components/RingTimer'
+import { Skeleton, SkeletonLine } from '../components/Skeleton'
 import { TopBar } from '../components/TopBar'
 import { useBoard } from '../hooks/useBoard'
 import { useAppActive } from '../hooks/useAppActive'
@@ -115,6 +116,36 @@ function SessionPanel({ timer, board }: { timer: TimerDto; board: Board }) {
   )
 }
 
+// Decision e: until GET /api/v1/state has loaded, the ring and the session panel with Skeletons in place of the data.
+function BoardSkeleton() {
+  const stub = tvLayout.skeleton
+  return (
+    <>
+      <RingTimer progress={0} arcColor={null}>
+        <SkeletonLine text={styles.phaseLabel} width={stub.phaseLabel} />
+        <SkeletonLine text={styles.time} width={stub.time} />
+        <SkeletonLine text={styles.detail} width={stub.detail} />
+      </RingTimer>
+      <View style={styles.panelArea} accessible accessibilityLabel="Loading your board" accessibilityState={{ busy: true }}>
+        <View style={styles.panel}>
+          <SkeletonLine text={styles.eyebrow} width={stub.eyebrow} />
+          <SkeletonLine text={styles.taskTitle} width={stub.task} />
+          <View style={styles.sessions}>
+            {[0, 1, 2, 3].map((index) => (
+              <Skeleton key={index} width={tvLayout.sessionBar.width} height={tvLayout.sessionBar.height} />
+            ))}
+            <SkeletonLine text={styles.sessionText} width={stub.session} />
+          </View>
+          <View style={styles.divider} />
+          <SkeletonLine text={styles.eyebrow} width={stub.eyebrow} />
+          <SkeletonLine text={styles.nextTitle} width={stub.upNext} />
+          <Skeleton width="100%" height={tvLayout.nowPlaying.height} radius={radius.xl} />
+        </View>
+      </View>
+    </>
+  )
+}
+
 export function BoardScreen() {
   const board = useBoard()
   const timer = board.loaded ? board.timer : null
@@ -154,6 +185,7 @@ export function BoardScreen() {
           <KeyHints />
         </>
       )}
+      {!timer && <BoardSkeleton />}
       {/* Android TV delivers remote keys only while a view has focus. */}
       <Pressable hasTVPreferredFocus style={styles.focusAnchor} />
     </Canvas>

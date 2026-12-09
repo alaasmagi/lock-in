@@ -63,6 +63,8 @@ export const tvLayout = {
   qr: { box: 342, code: 280, padding: 28, radius: 19.6, stroke: 2.8 },
   codeBox: { width: 68, height: 88 },
   loader: 28,
+  // Stub widths of the loading board and link screen, about the length of typical content.
+  skeleton: { phaseLabel: 220, time: 520, detail: 360, eyebrow: 200, task: 600, session: 240, upNext: 420, codeChar: 32 },
   // Blurred background ellipses: the phase glow and the jade glow (board), the accent glow and the jade glow (link).
   glows: {
     boardPhase: { x: -260, y: -200, size: 1100, blur: 308 },

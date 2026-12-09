@@ -163,12 +163,22 @@ describe('BoardScreen', () => {
     expect(screen.queryByTestId('equalizer-paused')).toBeNull()
   })
 
-  it('shows only the header before the state has loaded', async () => {
+  it('shows the header and skeletons before the state has loaded', async () => {
     await renderBoard()
 
     expect(screen.getByText('LockIn')).toBeOnTheScreen()
     expect(screen.getByText('10:06')).toBeOnTheScreen()
+    expect(screen.getByLabelText('Loading your board')).toBeOnTheScreen()
+    expect(screen.getAllByTestId('skeleton').length).toBeGreaterThan(0)
     expect(screen.queryByText('Start / pause')).toBeNull()
+  })
+
+  it('replaces the skeletons with the board once loaded', async () => {
+    await renderBoard()
+    await act(() => loadFrameBoard(focusRunning()))
+
+    expect(screen.queryByTestId('skeleton')).toBeNull()
+    expect(screen.queryByLabelText('Loading your board')).toBeNull()
   })
 
   it('connects on mount and disconnects and clears the board on unmount', async () => {

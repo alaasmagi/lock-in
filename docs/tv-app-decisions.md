@@ -19,8 +19,8 @@ Where the Figma designs (section *LockIn*, frames `TV / 01` and `TV / 03–07`),
 | b | Idle break (auto-start breaks off) | "READY" in the break colour, detail "focus done", pill "Press OK to start break" in the success tone |
 | c | No active task | The first open task is the title with the eyebrow "NEXT UP"; "UP NEXT" lists the open tasks after it. Without tasks: "No tasks yet" and "Add one on your phone or computer"; the "UP NEXT" heading is hidden when nothing follows the title |
 | d | No station selected | Now-playing card "No station", "Pick one on your phone or computer", no equalizer |
-| e | Before the first state load | Only the top bar (logo and clock) |
-| f | Link screen when Keycloak cannot be reached | Status line "Can't reach the sign-in server · retrying", retried every 10 s. Before the first code arrives the QR box and the code boxes are empty and there is no status line |
+| e | Before the first state load | The top bar (logo and clock), the empty ring and the session panel with design-system Skeletons in place of the data |
+| f | Link screen when Keycloak cannot be reached | Status line "Can't reach the sign-in server · retrying", retried every 10 s. Before the first code arrives the QR tile is a Skeleton, each code box holds a Skeleton and there is no status line |
 | g | Long break | Same as TV 04 (label "BREAK", the same note) |
 | h | Paused break | Paused tone (muted ring, "PAUSED" in warning) with the break texts ("After the break", sessions done) |
 
@@ -33,7 +33,7 @@ Where the Figma designs (section *LockIn*, frames `TV / 01` and `TV / 03–07`),
 | T3 | Screen size | Screens are laid out at the frames' 1920×1080 and scaled to the TV, so every size is the Figma value |
 | T4 | Ring glow | The frames' 24 px blur is a wider translucent stroke in the ring colour; SVG blur filters do not render reliably on Android |
 | T5 | Background glows | The frames' blurred ellipses are radial gradients that fade over the blur radius |
-| T6 | Icons | lock, loader and circle from the design-system `icons.ts`, radio from the web client's `lockinIcons.ts`, wifi-off from the Figma icon set |
+| T6 | Icons | loader and circle from the design-system `icons.ts`, radio from the web client's `lockinIcons.ts`, wifi-off from the Figma icon set |
 | T7 | Remote keys while the connection is lost | Ignored, as web decision *o*; the timer keeps running from `endsAt` |
 | T8 | `SettingsChanged` | Not handled: the TV shows no settings, and a settings change also sends `TimerChanged` |
 | T9 | Declined code (`access_denied`) | A new code is shown, as for an expired one |

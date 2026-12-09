@@ -1,15 +1,15 @@
 /* GENERATED from Figma (alaasmagi-design-system) — do not edit by hand.
    Regenerate with scripts/gen-tokens.py after changing Figma variables. */
 
-@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap");
 
 :root {
   --font-sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
 }
 
-.ds-display { font-family: var(--font-sans); font-weight: 700; font-size: 32px; line-height: 38px; letter-spacing: -0.02em; }
-.ds-h1 { font-family: var(--font-sans); font-weight: 700; font-size: 28px; line-height: 34px; letter-spacing: -0.015em; }
+.ds-display { font-family: var(--font-sans); font-weight: 600; font-size: 32px; line-height: 38px; letter-spacing: -0.02em; }
+.ds-h1 { font-family: var(--font-sans); font-weight: 600; font-size: 28px; line-height: 34px; letter-spacing: -0.015em; }
 .ds-h2 { font-family: var(--font-sans); font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.01em; }
 .ds-h3 { font-family: var(--font-sans); font-weight: 600; font-size: 18px; line-height: 24px; letter-spacing: -0.005em; }
 @media (min-width: 1024px) {

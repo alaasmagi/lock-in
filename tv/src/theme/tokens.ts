@@ -9,9 +9,10 @@ export const color = {
   "bgHover": "#ffffff0f",
   "bgPressed": "#ffffff1a",
   "bgInverse": "#f7fafe",
-  "borderSubtle": "#1c1e21",
-  "borderDefault": "#26282b",
-  "borderStrong": "#3e4043",
+  "borderSubtle": "#26282b",
+  "borderDefault": "#3e4043",
+  "borderStrong": "#525457",
+  "borderControl": "#717376",
   "textPrimary": "#f7fafe",
   "textSecondary": "#d2d4d8",
   "textMuted": "#9fa2a5",
@@ -41,7 +42,21 @@ export const color = {
   "statusInfoSolid": "#59adff",
   "statusInfoSubtle": "#05223c",
   "statusInfoText": "#8fc6ff",
-  "statusInfoBorder": "#03487e"
+  "statusInfoBorder": "#03487e",
+  "chartSeries0": "#717376",
+  "chartSeries1": "#6ea8ff",
+  "chartSeries2": "#f2865b",
+  "chartSeries3": "#00c596",
+  "chartSeries4": "#e49324",
+  "chartSeries5": "#eb7db8",
+  "chartSeries6": "#74bd6c",
+  "chartSeries7": "#aa94fd",
+  "chartSeries8": "#f7806e",
+  "skeletonBase": "#26282b",
+  "skeletonHighlight": "#3e4043",
+  "shadowSm": "inset 0px 1px 0px 0px rgb(255 255 255 / 0.06), 0px 1px 3px 0px rgb(8 10 15 / 0.24)",
+  "shadowMd": "inset 0px 1px 0px 0px rgb(255 255 255 / 0.06), 0px 6px 16px -4px rgb(8 10 15 / 0.32)",
+  "shadowLg": "inset 0px 1px 0px 0px rgb(255 255 255 / 0.06), 0px 16px 40px -8px rgb(8 10 15 / 0.40)"
 } as const
 
 export const palette = {
@@ -400,7 +415,8 @@ export const border = {
 } as const
 
 export const duration = {
-  "fast": 120,
-  "normal": 180,
-  "slow": 280
+  "instant": 100,
+  "fast": 150,
+  "normal": 200,
+  "slow": 300
 } as const
