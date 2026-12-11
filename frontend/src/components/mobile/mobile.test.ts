@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import * as api from '../../api/board'
+import { usePlayHere } from '../../composables/usePlayHere'
 import { useAuthStore } from '../../stores/auth'
 import { useConnectionStore } from '../../stores/connection'
 import { usePlayerStore } from '../../stores/player'
@@ -100,5 +101,19 @@ describe('mobile', () => {
     expect(wrapper.find('.ds-badge').exists() ? wrapper.find('.ds-badge').text() : undefined).toBe(badge)
     expect(wrapper.find('.m-music__subtitle').text()).toBe(subtitle)
     expect(wrapper.find('.ds-button').text()).toBe(button)
+  })
+
+  it('the music tab switches playing on this phone', async () => {
+    usePlayHere().value = false
+    usePlayerStore().apply(playerDto())
+    const wrapper = mount(MobileMusic)
+
+    expect(wrapper.text()).toContain('This phone is a remote.')
+
+    await wrapper.find('[role="switch"]').setValue(true)
+
+    expect(usePlayHere().value).toBe(true)
+    expect(wrapper.text()).toContain('Sound plays on this phone too.')
+    usePlayHere().value = false
   })
 })

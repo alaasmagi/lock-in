@@ -279,7 +279,7 @@ TimerDto = {
 
 ## 7. Clients
 
-The Vue web client contains the desktop view, the mobile view and `/link`; the TV is a separate Expo app; the admin UI is backend MVC. Only the TV app plays audio; the others are remotes. Build every screen from the Figma section *LockIn*.
+The Vue web client contains the desktop view, the mobile view and `/link`; the TV is a separate Expo app; the admin UI is backend MVC. The TV app plays audio; the web client is a remote and plays the music too only when *Play on this device* is switched on (per device, off by default). The admin UI plays no audio. Build every screen from the Figma section *LockIn*.
 
 **TV app (`/tv` folder, Expo + `react-native-tvos`)** — Android TV / Google TV (Google TV Streamer), full screen, readable from 3 m, dark theme.
 
@@ -296,13 +296,15 @@ The Vue web client contains the desktop view, the mobile view and `/link`; the T
 
 - Dark hero card with ring timer, active task, controls (start/pause/resume, skip, reset) and today's stats.
 - Task list: add with one field (Enter saves), inline edit, drag to reorder, complete, delete, set active; collapsible completed list.
-- Music: now playing, play/pause, volume, station list.
+- Music: now playing, play/pause, volume, station list, *Play on this device* switch.
 - Settings: phase lengths, auto-start switches, link a TV by code.
 - Keyboard: Space = start/pause when focus is not in a text field.
 
 **Mobile client** — 375 px and up, bottom tabs Timer / Tasks / Music, menu for Settings and Link a TV.
 
 **Link a TV (`/link`)** — code entry (prefilled from the QR code), redirects to Keycloak device verification.
+
+**Landing page (`/welcome`)** — public page that describes LockIn; signed-out users opening `/` see it instead of the board. *Sign in* is hidden when signed in.
 
 **Privacy policy (`/privacy`)** — public page, no sign-in needed; the privacy policy URL for Google Play.
 
@@ -373,7 +375,7 @@ RabbitMQ is used only for the template's Keycloak user events; LockIn publishes 
 - [ ] Manual: start on the computer → the TV runs within 1 s.
 - [ ] Manual: 30 s network outage → timer keeps running, state syncs afterwards.
 - [ ] Manual: the TV app is readable from 3 m and fully usable with the remote.
-- [ ] Audio plays only in the TV app.
+- [ ] Audio plays in the TV app, and in the web client only with *Play on this device* switched on.
 - [ ] Manual: TV links via QR code without typing on the remote.
 
 ## 11. Open questions
