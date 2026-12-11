@@ -31,6 +31,9 @@ Where the Figma designs (section *LockIn*), `docs/spec.md` and the backend in `/
 | w | Mobile 10 Privacy: the *On this page* box | Only the closed state is designed | Tapping it opens the same links as the Desktop 09 list below the box, with chevron-up; picking a link scrolls to the section and closes the box |
 | x | Desktop 09 / Mobile 10 Privacy top bar when signed in | The frames show the signed-out state | *Sign in* is hidden when signed in: desktop shows only *Open board*, mobile only the logo |
 | y | Desktop 09 Privacy: the active *On this page* link | The frame shows the first link active | The active link follows the section at the top of the viewport while scrolling |
+| z | Landing / Mobile: the menu button in the top bar | The open menu is not designed | Left out: the mobile top bar shows only the logo; the hero and the CTA band have *Open LockIn* |
+| aa | Landing: *Sign in* when signed in | The frames show the signed-out state | Hidden, as on Privacy (decision x); *Open LockIn* goes to the board, signed out it starts the Keycloak login |
+| ab | Playing music in the browser | Spec §7 made the web client a remote only, and no frame has a control for it | The design-system Switch *Play on this device* under the player (Desktop music card, Mobile 04 above the caption). Per device in local storage, off by default. A stream blocked by the browser's autoplay rule starts on the next tap or key press |
 
 ## Other decisions
 
@@ -40,4 +43,4 @@ Where the Figma designs (section *LockIn*), `docs/spec.md` and the backend in `/
 | D2 | Timer ring and the Figma *LockIn / …* components (Todo row, Source row, Progress bar, Volume slider, Cycle dots, Mobile tab bar) are not in the design-system code | Built in `frontend` as LockIn components from their Figma components, tokens only. Design-system components are thin Vue components over an unchanged copy of the design-system CSS |
 | D3 | Deployment | The web client is deployed on Vercel (own origin). The backend allows it through a CORS policy (`CORS_ALLOWED_ORIGINS`), without credentials: the client sends bearer tokens only |
 | D4 | Colours without a semantic token | Secondary text `#3e4043` (`--neutral-700`) → `--color-text-secondary`; now-playing art gradient end `#5c3dc7` → `--violet-700`; the jade side glow in the hero → `--color-status-success-solid` at 8 %. Headings use the design-system classes (`ds-h1`, `ds-h2`, `ds-h3`) |
-| D5 | Icons the design-system code does not have (timer, list-todo, music, radio, volume-2, grip-vertical, play, pause, skip-forward, rotate-ccw, target, tv) | Exported from the Figma icon set into `frontend/src/components/lockin/lockinIcons.ts`, as the admin UI does in `Web/MVC/Icons.cs` |
+| D5 | Icons the design-system code does not have (timer, list-todo, music, radio, volume-2, grip-vertical, play, pause, skip-forward, rotate-ccw, target, tv, smartphone) | Exported from the Figma icon set into `frontend/src/components/lockin/lockinIcons.ts`, as the admin UI does in `Web/MVC/Icons.cs` |

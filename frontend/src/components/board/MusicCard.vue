@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useCommand } from '../../composables/useCommand'
+import { usePlayHere } from '../../composables/usePlayHere'
 import { useConnectionStore } from '../../stores/connection'
 import { usePlayerStore } from '../../stores/player'
 import { useSourcesStore } from '../../stores/sources'
 import Icon from '../ds/Icon.vue'
 import IconButton from '../ds/IconButton.vue'
+import Switch from '../ds/Switch.vue'
 import Equalizer from '../lockin/Equalizer.vue'
 import SourceRow from '../lockin/SourceRow.vue'
 import VolumeSlider from '../lockin/VolumeSlider.vue'
@@ -14,6 +16,7 @@ const player = usePlayerStore()
 const sources = useSourcesStore()
 const connection = useConnectionStore()
 const run = useCommand()
+const playHere = usePlayHere()
 
 const offline = computed(() => connection.status === 'reconnecting')
 const playing = computed(() => Boolean(player.player?.isPlaying && player.currentSource))
@@ -44,6 +47,7 @@ const subtitle = computed(() =>
       />
       <VolumeSlider :volume="player.player.volume" :disabled="offline" @change="(volume) => run(() => player.setVolume(volume))" />
     </div>
+    <Switch v-model="playHere" label="Play on this device" />
     <span class="ds-label-sm app-caption">Stations</span>
     <div class="music__sources">
       <SourceRow
