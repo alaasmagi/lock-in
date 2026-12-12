@@ -48,7 +48,8 @@ export const tvLayout = {
   pagePaddingX: 96,
   pagePaddingTop: 64,
   markSize: 56,
-  ring: { box: 760, diameter: 680, stroke: 20, glowStroke: 44, knobRadius: 15, knobStroke: 6, top: 200, left: 140 },
+  // top: the visible ring (box minus the glow margin) has equal space to the top bar (ends at 120) and to the key hints (978).
+  ring: { box: 760, diameter: 680, stroke: 20, glowStroke: 44, knobRadius: 15, knobStroke: 6, top: 169, left: 140 },
   panel: { left: 1064, width: 760, gap: 28 },
   sessionBar: { width: 64, height: 10 },
   taskIcon: 26,
@@ -57,6 +58,7 @@ export const tvLayout = {
   hintsTop: 978,
   keyHeight: 38,
   keyPaddingX: 14,
+  keyIcon: 20,
   chipIcon: 26,
   chipPaddingX: 22,
   link: { instructionsTop: 268, instructionsWidth: 860, card: { left: 1051, top: 212, width: 773 }, cardPaddingY: 56, step: 56 },

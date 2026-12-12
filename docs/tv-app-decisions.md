@@ -10,6 +10,7 @@ Where the Figma designs (section *LockIn*, frames `TV / 01` and `TV / 03–07`),
 | 2 | TV 01 "or open lockin.alaasmagi.dev/link" | The TV app does not know the web client's URL | Read from `EXPO_PUBLIC_WEB_LINK_URL`, shown without the scheme |
 | 3 | TV 01 QR code | Spec §3: the QR code is `verification_uri_complete` | The QR code opens Keycloak's device page with the code filled in; `/link` in the web client is for typing the code |
 | 4 | TV 02 "Press OK to start" | Native audio has no autoplay restriction (spec §7) | Not built |
+| 5 | TV 03–07 key hints `[↑ ↓] Volume`; spec §7 up/down = volume | Changing the station from the couch matters more than volume, which the TV remote already controls (issue #18) | Up/down switch to the previous/next active station in the list order, wrapping around; without a station, down picks the first and up the last. Hint `[↑ ↓] Station`, arrows drawn as icons. Figma to be updated |
 
 ## States without a design
 
@@ -33,7 +34,7 @@ Where the Figma designs (section *LockIn*, frames `TV / 01` and `TV / 03–07`),
 | T3 | Screen size | Screens are laid out at the frames' 1920×1080 and scaled to the TV, so every size is the Figma value |
 | T4 | Ring glow | The frames' 24 px blur is a wider translucent stroke in the ring colour; SVG blur filters do not render reliably on Android |
 | T5 | Background glows | The frames' blurred ellipses are radial gradients that fade over the blur radius |
-| T6 | Icons | loader and circle from the design-system `icons.ts`, radio from the web client's `lockinIcons.ts`, wifi-off from the Figma icon set |
+| T6 | Icons | loader, circle and the key-hint arrows from the design-system `icons.ts` (arrow-down is arrow-up mirrored), radio from the web client's `lockinIcons.ts`, wifi-off from the Figma icon set |
 | T7 | Remote keys while the connection is lost | Ignored, as web decision *o*; the timer keeps running from `endsAt` |
 | T8 | `SettingsChanged` | Not handled: the TV shows no settings, and a settings change also sends `TimerChanged` |
 | T9 | Declined code (`access_denied`) | A new code is shown, as for an expired one |
@@ -41,3 +42,5 @@ Where the Figma designs (section *LockIn*, frames `TV / 01` and `TV / 03–07`),
 | T11 | Play after a pause | The stream is released on pause and opened fresh on play, so a live radio stream starts at the live edge instead of an old buffer |
 | T12 | Keep-awake | The whole app (link screen and board) keeps the screen awake while it is open |
 | T13 | Launcher icon | Brand · Icons gives the adaptive icon a plain `#0B0D10` background; the launcher uses the Google Play icon instead (teal and violet glow): `assets/android-icon-launcher.png` is `assets/icon.png` scaled to 75 % and centred, so the launcher mask shows only the icon |
+| T14 | Board vertical position | The ring sits 31 px higher than in the frames (top 169 instead of 200), so the visible ring has equal space to the top bar and to the key hints (issue #18); the session panel stays centred on the ring. Figma to be updated |
+| T15 | Task title length | The task title wraps to up to three lines before it is cut with "…" (the frames show two); the session panel stays centred on the ring (issue #18) |

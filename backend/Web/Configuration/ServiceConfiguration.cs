@@ -41,6 +41,7 @@ public static class ServiceConfiguration
         var baseCacheOptions = RequiredConfiguration.BaseCacheOptions();
         var apiRateLimitOptions = RequiredConfiguration.ApiRateLimitOptions();
         var corsAllowedOrigins = RequiredConfiguration.CorsAllowedOrigins();
+        var webClientOptions = RequiredConfiguration.WebClientOptions();
 
         builder.WebHost.UseUrls($"http://+:{appPort}");
         builder.ConfigureApplicationLogging();
@@ -52,7 +53,7 @@ public static class ServiceConfiguration
             .AddApplicationAuthentication(keycloakOptions)
             .AddApplicationCache(redisConnectionString, baseCacheOptions)
             .AddApplicationMessaging(rabbitMqOptions, appMessagingOptions)
-            .AddApplicationMvc()
+            .AddApplicationMvc(webClientOptions)
             .AddApplicationApi(apiRateLimitOptions)
             .AddWebClientCors(corsAllowedOrigins);
 
@@ -164,8 +165,9 @@ public static class ServiceConfiguration
         return services;
     }
 
-    private static IServiceCollection AddApplicationMvc(this IServiceCollection services)
+    private static IServiceCollection AddApplicationMvc(this IServiceCollection services, WebClientOptions webClientOptions)
     {
+        services.AddSingleton(webClientOptions);
         services.AddControllersWithViews()
             .AddRazorOptions(options =>
             {

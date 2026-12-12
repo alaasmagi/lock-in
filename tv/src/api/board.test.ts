@@ -1,4 +1,4 @@
-import { getState, pauseMusic, playMusic, sendTimerCommand, setVolume } from './board'
+import { getState, pauseMusic, playMusic, selectSource, sendTimerCommand } from './board'
 import { apiRequest } from './client'
 
 jest.mock('./client', () => ({ apiRequest: jest.fn() }))
@@ -26,9 +26,9 @@ describe('board API', () => {
     expect(apiRequest).toHaveBeenNthCalledWith(2, 'POST', '/api/v1/player/pause', { ifMatch: 'pp' })
   })
 
-  it('setVolume sends the volume with If-Match', async () => {
-    await setVolume(45, 'pp')
+  it('selectSource sends the station id with If-Match', async () => {
+    await selectSource('s2', 'pp')
 
-    expect(apiRequest).toHaveBeenCalledWith('PUT', '/api/v1/player/volume', { body: { volume: 45 }, ifMatch: 'pp' })
+    expect(apiRequest).toHaveBeenCalledWith('PUT', '/api/v1/player/source', { body: { sourceId: 's2' }, ifMatch: 'pp' })
   })
 })

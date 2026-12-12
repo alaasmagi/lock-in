@@ -1,6 +1,8 @@
 @using Base.Contracts.Authorization
+@using Web.Configuration
 @using Web.MVC
 @inject ICurrentUser CurrentUser
+@inject WebClientOptions WebClient
 @{
     var showShell = ViewData["Shell"] as bool? != false;
 }
@@ -30,7 +32,7 @@
                 <span class="ds-h3">LockIn</span>
             </a>
             <a class="ds-nav-item" aria-current="page" asp-controller="Admin" asp-action="Index">@Icons.Svg("radio", 20) Music sources</a>
-            <a class="ds-nav-item" href="/">@Icons.Svg("external-link", 20) Open LockIn</a>
+            <a class="ds-nav-item" href="@WebClient.Url" target="_blank" rel="noopener">@Icons.Svg("external-link", 20) Open LockIn</a>
             <div class="admin-sidebar__spacer"></div>
             <partial name="_ThemeSwitch"/>
             @if (CurrentUser.IsAuthenticated)

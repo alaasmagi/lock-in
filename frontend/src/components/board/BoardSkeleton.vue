@@ -56,7 +56,7 @@ const ROWS = 3
           </div>
           <div class="sk-row sk-music__player">
             <Skeleton shape="circle" :width="44" :height="44" />
-            <Skeleton />
+            <Skeleton class="sk-grow" />
           </div>
           <span class="ds-label-sm app-caption">Stations</span>
           <div class="sk-list">
@@ -127,6 +127,8 @@ const ROWS = 3
 .sk-tasks .sk-row { gap: var(--space-3); }
 .sk-music { width: 460px; flex-shrink: 0; }
 .sk-music__now, .sk-music__player { gap: var(--space-4); }
+/* ds-skeleton does not shrink, so a full-width line next to the play button would overflow the card. */
+.sk-grow { flex: 1; width: auto; min-width: 0; }
 .sk-m-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-6) var(--space-5); background: var(--color-bg-canvas); border-radius: var(--radius-xl); }
 .sk-m-hero .sk-row { gap: var(--space-1-5); }
 .sk-m-timer__secondary { gap: var(--space-3); }

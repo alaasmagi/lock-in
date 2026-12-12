@@ -1,8 +1,13 @@
 import Svg, { Path } from 'react-native-svg'
 
-// 24px, 2px-stroke glyphs: loader and circle from the design-system icons.ts, radio from the web
-// client's lockinIcons.ts, wifi-off from the Figma icon set (the TV / 07 chip). Rectangles are written as paths.
+// 24px, 2px-stroke glyphs: loader, circle and the arrows from the design-system icons.ts (arrow-down is
+// arrow-up mirrored), radio from the web client's lockinIcons.ts, wifi-off from the Figma icon set (the TV / 07 chip).
+// Rectangles are written as paths.
 const PATHS = {
+  'arrow-up': ['M5 12L12 5L19 12', 'M12 19V5'],
+  'arrow-down': ['M5 12L12 19L19 12', 'M12 5V19'],
+  'arrow-left': ['m12 19-7-7 7-7', 'M19 12H5'],
+  'arrow-right': ['M5 12h14', 'm12 5 7 7-7 7'],
   loader: ['M21 12a9 9 0 1 1-6.219-8.56'],
   circle: [
     'M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z',

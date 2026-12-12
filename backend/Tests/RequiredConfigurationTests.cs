@@ -6,12 +6,14 @@ public class RequiredConfigurationTests
 {
     private string? _originalAppPort;
     private string? _originalCorsAllowedOrigins;
+    private string? _originalWebClientUrl;
 
     [SetUp]
     public void SetUp()
     {
         _originalAppPort = Environment.GetEnvironmentVariable("APP_PORT");
         _originalCorsAllowedOrigins = Environment.GetEnvironmentVariable("CORS_ALLOWED_ORIGINS");
+        _originalWebClientUrl = Environment.GetEnvironmentVariable("WEB_CLIENT_URL");
     }
 
     [TearDown]
@@ -19,6 +21,7 @@ public class RequiredConfigurationTests
     {
         Environment.SetEnvironmentVariable("APP_PORT", _originalAppPort);
         Environment.SetEnvironmentVariable("CORS_ALLOWED_ORIGINS", _originalCorsAllowedOrigins);
+        Environment.SetEnvironmentVariable("WEB_CLIENT_URL", _originalWebClientUrl);
     }
 
     [Test]
@@ -62,5 +65,25 @@ public class RequiredConfigurationTests
         Environment.SetEnvironmentVariable("CORS_ALLOWED_ORIGINS", value);
 
         Assert.That(() => RequiredConfiguration.CorsAllowedOrigins(), Throws.InvalidOperationException);
+    }
+
+    [Test]
+    public void WebClientOptions_Set_ReturnsUrl()
+    {
+        Environment.SetEnvironmentVariable("WEB_CLIENT_URL", "https://lockin.example.com");
+
+        Assert.That(RequiredConfiguration.WebClientOptions().Url, Is.EqualTo("https://lockin.example.com"));
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("lockin.example.com")]
+    [TestCase("/")]
+    [TestCase("ftp://lockin.example.com")]
+    public void WebClientOptions_MissingOrInvalid_Throws(string? value)
+    {
+        Environment.SetEnvironmentVariable("WEB_CLIENT_URL", value);
+
+        Assert.That(() => RequiredConfiguration.WebClientOptions(), Throws.InvalidOperationException);
     }
 }

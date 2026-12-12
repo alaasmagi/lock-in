@@ -69,14 +69,22 @@ describe('BoardScreen', () => {
     expect(screen.queryByText('Connection lost · reconnecting')).toBeNull()
   })
 
-  it('shows the key hints with left for music', async () => {
+  it('shows the key hints with left for music and up/down for stations', async () => {
     await loadFrameBoard(focusRunning())
     await renderBoard()
 
-    for (const text of ['OK', 'Start / pause', '→', 'Skip', '↑ ↓', 'Volume', '←', 'Music']) {
+    for (const text of ['OK', 'Start / pause', 'Skip', 'Station', 'Music']) {
       expect(screen.getByText(text)).toBeOnTheScreen()
     }
     expect(screen.queryByText('Back')).toBeNull()
+    expect(screen.queryByText('Volume')).toBeNull()
+  })
+
+  it('lets a long task title wrap to three lines before it is cut', async () => {
+    await loadFrameBoard(focusRunning())
+    await renderBoard()
+
+    expect(screen.getByText('Write the LockIn spec')).toHaveProp('numberOfLines', 3)
   })
 
   it('shows TV / 04 for a break', async () => {
