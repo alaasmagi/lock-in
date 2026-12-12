@@ -14,5 +14,5 @@ export const playMusic = (concurrencyToken: string) =>
 export const pauseMusic = (concurrencyToken: string) =>
   apiRequest<PlayerDto>('POST', '/api/v1/player/pause', { ifMatch: concurrencyToken })
 
-export const setVolume = (volume: number, concurrencyToken: string) =>
-  apiRequest<PlayerDto>('PUT', '/api/v1/player/volume', { body: { volume }, ifMatch: concurrencyToken })
+export const selectSource = (sourceId: string, concurrencyToken: string) =>
+  apiRequest<PlayerDto>('PUT', '/api/v1/player/source', { body: { sourceId }, ifMatch: concurrencyToken })

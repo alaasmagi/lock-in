@@ -1,8 +1,8 @@
-import { pauseMusic, playMusic, sendTimerCommand, setVolume } from '../api/board'
+import { pauseMusic, playMusic, selectSource, sendTimerCommand } from '../api/board'
 import { ApiError } from '../api/client'
 import { reportError } from '../monitoring'
-import { playerDto, timerDto } from '../test/fixtures'
-import { applyPlayer, applyTimer, getBoard, resetBoard, setConnection } from './boardStore'
+import { playerDto, sourceDto, timerDto } from '../test/fixtures'
+import { applyPlayer, applySources, applyTimer, getBoard, resetBoard, setConnection } from './boardStore'
 import { handleRemoteKey } from './remote'
 
 jest.mock('../api/board', () => ({
@@ -10,7 +10,7 @@ jest.mock('../api/board', () => ({
   sendTimerCommand: jest.fn(),
   playMusic: jest.fn(),
   pauseMusic: jest.fn(),
-  setVolume: jest.fn(),
+  selectSource: jest.fn(),
 }))
 jest.mock('../monitoring', () => ({ reportError: jest.fn() }))
 
@@ -45,32 +45,58 @@ describe('handleRemoteKey', () => {
     expect(sendTimerCommand).toHaveBeenCalledWith('skip', 'timer-1')
   })
 
-  it('up and down change the volume by 5, sending each press with the latest token', async () => {
+  it('down and up switch to the next and previous station, sending each press with the latest token', async () => {
+    applySources([sourceDto('s1'), sourceDto('s2'), sourceDto('s3')])
     jest
-      .mocked(setVolume)
-      .mockResolvedValueOnce(playerDto({ volume: 55, concurrencyToken: 'player-2' }))
-      .mockResolvedValueOnce(playerDto({ volume: 60, concurrencyToken: 'player-3' }))
-      .mockResolvedValueOnce(playerDto({ volume: 55, concurrencyToken: 'player-4' }))
+      .mocked(selectSource)
+      .mockResolvedValueOnce(playerDto({ currentSourceId: 's2', concurrencyToken: 'player-2' }))
+      .mockResolvedValueOnce(playerDto({ currentSourceId: 's3', concurrencyToken: 'player-3' }))
+      .mockResolvedValueOnce(playerDto({ currentSourceId: 's2', concurrencyToken: 'player-4' }))
 
-    await Promise.all([handleRemoteKey('up'), handleRemoteKey('up'), handleRemoteKey('down')])
+    await Promise.all([handleRemoteKey('down'), handleRemoteKey('down'), handleRemoteKey('up')])
 
-    expect(jest.mocked(setVolume).mock.calls).toEqual([
-      [55, 'player-1'],
-      [60, 'player-2'],
-      [55, 'player-3'],
+    expect(jest.mocked(selectSource).mock.calls).toEqual([
+      ['s2', 'player-1'],
+      ['s3', 'player-2'],
+      ['s2', 'player-3'],
     ])
   })
 
-  it('keeps the volume within 0 to 100 and sends nothing at the limit', async () => {
-    applyPlayer(playerDto({ volume: 98 }))
-    jest.mocked(setVolume).mockResolvedValue(playerDto({ volume: 100 }))
+  it('wraps around at the ends of the station list', async () => {
+    applySources([sourceDto('s1'), sourceDto('s2'), sourceDto('s3')])
+    jest.mocked(selectSource).mockResolvedValue(playerDto())
 
     await handleRemoteKey('up')
-    await handleRemoteKey('up')
-    applyPlayer(playerDto({ volume: 0 }))
+    applyPlayer(playerDto({ currentSourceId: 's3' }))
     await handleRemoteKey('down')
 
-    expect(jest.mocked(setVolume).mock.calls).toEqual([[100, 'player-1']])
+    expect(jest.mocked(selectSource).mock.calls).toEqual([
+      ['s3', 'player-1'],
+      ['s1', 'player-1'],
+    ])
+  })
+
+  it('without a station, down picks the first and up the last one', async () => {
+    applySources([sourceDto('s1'), sourceDto('s2')])
+    applyPlayer(playerDto({ currentSourceId: null }))
+    jest.mocked(selectSource).mockResolvedValue(playerDto({ currentSourceId: null }))
+
+    await handleRemoteKey('down')
+    await handleRemoteKey('up')
+
+    expect(jest.mocked(selectSource).mock.calls).toEqual([
+      ['s1', 'player-1'],
+      ['s2', 'player-1'],
+    ])
+  })
+
+  it('sends nothing when there is no other station', async () => {
+    applySources([sourceDto('s1')])
+    await handleRemoteKey('down')
+    applySources([])
+    await handleRemoteKey('up')
+
+    expect(selectSource).not.toHaveBeenCalled()
   })
 
   it.each(['left', 'playPause'])('%s plays stopped music and pauses playing music', async (key) => {

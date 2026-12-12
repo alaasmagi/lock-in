@@ -88,7 +88,7 @@ function SessionPanel({ timer, board }: { timer: TimerDto; board: Board }) {
   return (
     <View style={styles.panel}>
       <Text style={styles.eyebrow}>{taskEyebrow(timer, activeTask(board) !== null).toUpperCase()}</Text>
-      <Text style={styles.taskTitle} numberOfLines={2}>{hero?.title ?? 'No tasks yet'}</Text>
+      <Text style={styles.taskTitle} numberOfLines={3}>{hero?.title ?? 'No tasks yet'}</Text>
       {!hero && <Text style={styles.note}>Add one on your phone or computer</Text>}
       {hero && isBreak(timer.phase) && <Text style={styles.note}>{BREAK_NOTE}</Text>}
       <View style={styles.sessions}>

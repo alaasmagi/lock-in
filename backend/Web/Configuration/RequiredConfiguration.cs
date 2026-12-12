@@ -119,6 +119,22 @@ public static class RequiredConfiguration
         return origins;
     }
 
+    public static WebClientOptions WebClientOptions()
+    {
+        var url = Required(
+            Environment.GetEnvironmentVariable("WEB_CLIENT_URL"),
+            "URL of the web client",
+            "WEB_CLIENT_URL");
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+        {
+            throw new InvalidOperationException($"WEB_CLIENT_URL must be an absolute http(s) URL, got '{url}'.");
+        }
+
+        return new WebClientOptions(url);
+    }
+
     public static string? GlitchtipDsn() => Optional("GLITCHTIP_DSN");
 
     public static string GlitchtipRelease()
