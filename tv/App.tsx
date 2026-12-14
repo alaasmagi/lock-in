@@ -1,7 +1,7 @@
-import { useKeepAwake } from 'expo-keep-awake'
 import { useCallback, useEffect, useState } from 'react'
 import { onSignedOut, restoreSession } from './src/auth/session'
 import { Canvas } from './src/components/Canvas'
+import { useScreenAwake } from './src/hooks/useScreenAwake'
 import { initMonitoring, reportError } from './src/monitoring'
 import { BoardScreen } from './src/screens/BoardScreen'
 import { LinkScreen } from './src/screens/LinkScreen'
@@ -14,7 +14,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('starting')
   const showBoard = useCallback(() => setScreen('board'), [])
   // Spec Section 7: the screen stays awake while the app is open.
-  useKeepAwake()
+  useScreenAwake()
 
   useEffect(() => {
     onSignedOut(() => setScreen('link'))

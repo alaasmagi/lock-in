@@ -1,10 +1,10 @@
 import { act, render, screen } from '@testing-library/react-native'
-import { useKeepAwake } from 'expo-keep-awake'
 import App from './App'
 import { onSignedOut, restoreSession } from './src/auth/session'
+import { useScreenAwake } from './src/hooks/useScreenAwake'
 
 jest.mock('./src/auth/session', () => ({ onSignedOut: jest.fn(), restoreSession: jest.fn() }))
-jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }))
+jest.mock('./src/hooks/useScreenAwake', () => ({ useScreenAwake: jest.fn() }))
 jest.mock('./src/monitoring', () => ({ initMonitoring: jest.fn(), reportError: jest.fn() }))
 // Stand-in screens; jest.mock factories may not use imports, so Text is required inside.
 jest.mock('./src/screens/BoardScreen', () => {
@@ -51,6 +51,6 @@ describe('App', () => {
 
     await render(<App />)
 
-    expect(useKeepAwake).toHaveBeenCalled()
+    expect(useScreenAwake).toHaveBeenCalled()
   })
 })
